@@ -21,8 +21,7 @@ function renderNunjucks() {
     { autoescape: true, trimBlocks: true, lstripBlocks: true },
   );
 
-  env.addGlobal('isProd', isProd);
-  env.addGlobal('isDev', isDev);
+  for (const [key, value] of Object.entries(config.html.globals)) env.addGlobal(key, value);
 
   const { data, errors: dataErrors } = loadData(paths.html.dataDir);
   for (const [key, value] of Object.entries(data)) env.addGlobal(key, value);

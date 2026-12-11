@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + BrowserSync. Stage 1: HTML build.
+Gulp + Nunjucks + SCSS + BrowserSync. Stages done: 1 HTML, 2 CSS.
 
 ## Running (via Docker)
 
@@ -20,48 +20,78 @@ Without Docker the same commands apply: `npm install`, `npm run dev`, `npm run b
 
 ## Modes
 
-| Command         | NODE_ENV      | What it does                                                        |
-| --------------- | ------------- | ------------------------------------------------------------------- |
-| `npm run dev`   | `development` | clean, build, BrowserSync, watch. A template error does not stop watch |
-| `npm run build` | `production`  | clean, build into `dist/`. A template error = exit code 1           |
-| `npm run clean` | -             | removes `dist/`                                                     |
-| `npm run lint:html` | -         | validates the existing `dist/*.html` (html-validate)                |
+| Command                | NODE_ENV      | What it does                                                                    |
+| ---------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `npm run dev`          | `development` | clean, build, BrowserSync, watch. Errors are shown/logged, watch keeps running  |
+| `npm run build`        | `production`  | clean, lint, build into `dist/`, validate. Any error = exit code 1              |
+| `npm run clean`        | -             | removes `dist/`                                                                 |
+| `npm run lint:html`    | -             | validates the existing `dist/**/*.html` (html-validate)                         |
+| `npm run lint:css`     | -             | lints `src/css/**/*.scss` (Stylelint)                                           |
+| `npm run lint:css:fix` | -             | same, and auto-fixes what it can                                                |
 
-In dev, a template or JSON error is shown as an overlay page in the browser (and the watcher keeps running); in prod it fails the build.
+Templates have access to `isProd` / `isDev`, e.g. `{% if isProd %}...{% endif %}`.
 
-In prod the HTML is formatted with [Prettier](https://prettier.io) (clean indentation, wrapped long lines), so it can be handed over to a CMS or framework as readable code.
-Prettier also rejects mismatched or stray closing tags, which fails the build. Options live in `html.format` in `gulp/config.js`;
-set `html.format.enabled: true` to format in dev too. Note that the line numbers in a Prettier error refer to the rendered HTML, not the `.njk` source.
+## HTML
+
+Nunjucks is rendered directly (no Gulp plugin). Every file in `src/html/pages/` becomes a page in `dist/`.
+
+- **Data:** every `src/html/data/*.json` becomes a global named after the file: `site.json` -> `{{ site }}`, `footer-links.json` -> `{{ footerLinks }}`.
+- **Dev errors:** a template or JSON error is shown as an overlay page in the browser; the watcher keeps running.
+- **Formatting:** in prod the HTML is formatted with [Prettier](https://prettier.io) (clean indentation, wrapped long lines) so it can be handed over to a CMS or framework as readable code.
+  Prettier also rejects mismatched or stray closing tags, which fails the build. Options: `html.format` in `gulp/config.js`
+  (`html.format.enabled: true` formats in dev too). Line numbers in a Prettier error refer to the rendered HTML, not the `.njk` source.
+- **Minification:** `html.minify` in `gulp/config.js` (off by default; when on, it replaces formatting).
 
 ### Validation
 
 The built HTML in `dist/` is checked with [html-validate](https://html-validate.org) (missing `alt`, duplicate ids, invalid nesting, deprecated tags, a11y basics).
 Rules live in `.htmlvalidate.json` (`recommended` + `prettier`, so Prettier's `<meta />` style is accepted).
 
-- `npm run build` - validates after building; any error fails the build (exit code 1).
-- `npm run dev` - validation is off by default; set `html.validate.enabled: true` in `gulp/config.js` to get errors in the log (they never stop watch).
+- `npm run build` - validates after building; any error fails the build.
+- `npm run dev` - off by default; set `html.validate.enabled: true` to get errors in the log (they never stop watch).
 - `npm run lint:html` - validates an existing `dist/` without Gulp (run a build first), handy for CI.
 - `npx gulp validate` - same check through Gulp, always fails on errors.
 
 Line numbers in the report refer to the built file in `dist/`, not to the `.njk` source.
 
-Templates have access to `isProd` / `isDev`, e.g. `{% if isProd %}...{% endif %}`.
-HTML minification in prod is enabled with the `html.minify` flag in `gulp/config.js` (off by default; when on, it replaces formatting).
+## CSS
+
+SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
+
+| Mode | Output                | Details                                                                       |
+| ---- | --------------------- | ----------------------------------------------------------------------------- |
+| dev  | `css/style.css`       | readable, with sourcemap (`style.css.map`) so DevTools show the `.scss` files |
+| prod | `css/style.min.css`   | minified only, no sourcemap                                                   |
+
+- **Entry points:** every top-level `src/css/*.scss` is compiled to its own file (`style.scss` -> `style.css`).
+  Partials (`_*.scss`) and sub-folders are reached through `@use`.
+- **Templates** link the stylesheet with `href="css/style{{ cssExt }}"`: `cssExt` is `.css` in dev and `.min.css` in prod.
+- **Live updates:** in dev, changed styles are injected into the open page without a reload; HTML changes reload the page.
+- **Errors:** a Sass error in dev is logged and watch keeps running; in prod it fails the build.
+- **Browsers:** Autoprefixer follows `browserslist` in `package.json`.
+- **Linting:** [Stylelint](https://stylelint.io) with `stylelint-config-standard-scss` and a BEM class pattern (`.stylelintrc.json`).
+  In prod, lint errors fail the build before anything is compiled. In dev linting is off by default (`css.lint.enabled` in `gulp/config.js`).
+  `npx gulp lintCss` runs it through Gulp.
+
+Starter structure (simple 7-1 style): `abstracts/` (variables, mixins), `base/` (reset, typography), `layout/` (header, main, footer), `components/` (button example).
+In a partial: `@use '../abstracts' as *;` gives access to the variables and mixins (`respond('md')`, `container`).
 
 ## Structure
 
 ```
 gulpfile.js          entry point: composes tasks into dev / build
-gulp/config.js       settings (mode, BrowserSync, minification)
+gulp/config.js       settings (mode, BrowserSync, html, css)
 gulp/paths.js        all project paths
 .htmlvalidate.json   html-validate rules
-gulp/tasks/          clean.js, html.js, validate.js, serve.js (BrowserSync + watch)
-gulp/utils/          load-data.js (JSON -> globals), error-overlay.js (dev error page), format-html.js (Prettier)
+.stylelintrc.json    Stylelint rules
+gulp/tasks/          clean, html, css, validate, lint-css, serve (BrowserSync + watch)
+gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
 src/html/partials/   page parts ({% include "partials/header.njk" %})
-src/html/data/       every *.json becomes a global: site.json -> {{ site }}, footer-links.json -> {{ footerLinks }}
-src/css, src/img     empty for now, added in later stages
+src/html/data/       JSON files, each becomes a template global
+src/css/             SCSS sources (style.scss is the entry point)
+src/img              added in a later stage
 dist/                build output (not tracked by git)
 ```
 

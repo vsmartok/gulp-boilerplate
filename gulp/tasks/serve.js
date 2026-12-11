@@ -1,11 +1,11 @@
 import gulp from 'gulp';
-import browserSync from 'browser-sync';
 import { config } from '../config.js';
 import { paths } from '../paths.js';
+import { server } from '../utils/server.js';
+import { css } from './css.js';
+import { lintCssIfEnabled } from './lint-css.js';
 import { html } from './html.js';
 import { validateIfEnabled } from './validate.js';
-
-const server = browserSync.create();
 
 export function reload(done) {
   server.reload();
@@ -16,8 +16,10 @@ export function serve(done) {
   server.init(config.browserSync, done);
 }
 
-// Each following stage (css, js, img...) adds its own watcher here
+// Each following stage (js, img...) adds its own watcher here
 export function watch(done) {
   gulp.watch(paths.html.watch, config.watch, gulp.series(html, validateIfEnabled, reload));
+  // The css task injects the new styles itself, no page reload
+  gulp.watch(paths.css.watch, config.watch, gulp.series(lintCssIfEnabled, css));
   done();
 }

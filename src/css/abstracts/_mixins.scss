@@ -1,0 +1,21 @@
+@use 'sass:map';
+@use 'variables';
+
+// Mobile-first media query: @include respond('md') { ... }
+@mixin respond($name) {
+  @if not map.has-key(variables.$breakpoints, $name) {
+    @error 'Unknown breakpoint "#{$name}". Available: #{map.keys(variables.$breakpoints)}';
+  }
+
+  @media (min-width: map.get(variables.$breakpoints, $name)) {
+    @content;
+  }
+}
+
+// Centered page container
+@mixin container {
+  width: 100%;
+  max-width: variables.$container-width;
+  margin-inline: auto;
+  padding-inline: variables.$gutter;
+}

@@ -21,4 +21,13 @@ export const paths = {
     watch: [`${srcDir}/html/**/*.njk`, `${srcDir}/html/data/**/*.json`],
     dest: distDir,
   },
+
+  css: {
+    // Entry points: every top-level *.scss (style.scss -> css/style.css).
+    // Partials (_*.scss) and sub-folders are only reached through @use.
+    entries: `${srcDir}/css/*.scss`,
+    // Watched in dev mode (partials included)
+    watch: `${srcDir}/css/**/*.scss`,
+    dest: `${distDir}/css`,
+  },
 };

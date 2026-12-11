@@ -58,10 +58,30 @@ export const config = {
       removeComments: true,
       keepClosingSlash: true,
     },
-    // Variables available in all templates
+    // Variables available in all templates (JSON files in data/ cannot reuse these names)
     globals: {
       isProd,
       isDev,
+      // Stylesheet extension: <link href="css/style{{ cssExt }}">
+      cssExt: isProd ? '.min.css' : '.css',
     },
+  },
+
+  css: {
+    // Prod output is minified only and named *.min.css; dev output is readable *.css
+    minify: isProd,
+    // Dev: inline sourcemaps files (*.css.map) so DevTools show the .scss sources
+    sourcemaps: isDev,
+    // Stylelint on src/css (rules: .stylelintrc.json).
+    // Prod: errors fail the build. Dev (if enabled): errors are only logged.
+    lint: {
+      enabled: isProd,
+    },
+    // Dart Sass options
+    sass: {
+      style: 'expanded',
+      loadPaths: ['node_modules'],
+    },
+    // Target browsers for Autoprefixer: see "browserslist" in package.json
   },
 };

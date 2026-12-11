@@ -1,0 +1,11 @@
+@use '../abstracts' as *;
+
+main {
+  @include container;
+
+  padding-block: $gutter * 2;
+
+  @include respond('md') {
+    padding-block: $gutter * 3;
+  }
+}

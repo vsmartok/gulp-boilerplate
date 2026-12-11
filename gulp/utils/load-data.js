@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { isProd } from '../config.js';
+import { config, isProd } from '../config.js';
 
-// Names templates already use for build-time globals
-const RESERVED_GLOBALS = new Set(['isProd', 'isDev']);
+// Names templates already use for build-time globals (config.html.globals)
+const RESERVED_GLOBALS = new Set(Object.keys(config.html.globals));
 const VALID_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 
 // site-data.json -> siteData
