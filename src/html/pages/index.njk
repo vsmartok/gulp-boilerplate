@@ -1,0 +1,8 @@
+{% extends "layouts/base.njk" %}
+{% set page = "index" %}
+
+{% block content %}
+<h1>{{ site.name }}</h1>
+<p>{{ site.description }}</p>
+<p>Build mode: {{ "production" if isProd else "development" }}</p>
+{% endblock %}
