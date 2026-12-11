@@ -1,0 +1,9 @@
+{
+  "name": "Starterkit",
+  "lang": "en",
+  "description": "Starter template for website markup",
+  "nav": [
+    { "title": "Home", "href": "index.html", "id": "index" },
+    { "title": "About", "href": "about.html", "id": "about" }
+  ]
+}
