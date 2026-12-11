@@ -1,0 +1,5 @@
+// Entry point: compiled to dist/css/style.css (dev) or style.min.css (prod).
+// Every top-level *.scss in src/css is a separate entry; partials start with "_".
+@use 'base';
+@use 'layout';
+@use 'components';

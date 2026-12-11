@@ -1,0 +1,21 @@
+// Design tokens. Import in any partial with: @use '../abstracts' as *;
+
+$font-family-base: system-ui, -apple-system, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+$font-size-base: 1rem;
+$line-height-base: 1.5;
+
+$color-text: #1f2328;
+$color-bg: #fff;
+$color-accent: #0969da;
+$color-border: #d0d7de;
+
+$container-width: 72rem;
+$gutter: 1rem;
+
+// Min-width breakpoints, used by the respond() mixin
+$breakpoints: (
+  'sm': 36rem,
+  'md': 48rem,
+  'lg': 62rem,
+  'xl': 75rem,
+);
