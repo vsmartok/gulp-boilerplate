@@ -1,0 +1,65 @@
+// The menu button icon: three lines that turn into a cross when aria-expanded="true".
+// Only the look: the menu itself and the JS that toggles aria-expanded are yours.
+//   <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+//     <span class="hamburger__icon" aria-hidden="true"></span>
+//   </button>
+// Tuning, read with a fallback (set them on .hamburger or on any ancestor):
+//   --hamburger-size  --hamburger-line-width  --hamburger-line-thickness  --hamburger-line-gap
+// The distance from the middle line to the others; the cross uses the same value.
+$line-gap: var(--hamburger-line-gap, 0.4375rem);
+
+.hamburger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hamburger-size, 2.75rem);
+  height: var(--hamburger-size, 2.75rem);
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  background-color: transparent;
+  border: 0;
+
+  // The middle line is the element itself, the other two are its pseudo-elements
+  &__icon {
+    position: relative;
+    transition: border-color var(--transition-duration) ease;
+
+    &,
+    &::before,
+    &::after {
+      display: block;
+      width: var(--hamburger-line-width, 1.5rem);
+      border-bottom: var(--hamburger-line-thickness, 2px) solid currentcolor;
+    }
+
+    &::before,
+    &::after {
+      position: absolute;
+      left: 0;
+      content: '';
+      transition: transform var(--transition-duration) ease;
+    }
+
+    &::before {
+      top: calc(#{$line-gap} * -1);
+    }
+
+    &::after {
+      top: $line-gap;
+    }
+  }
+
+  &[aria-expanded='true'] &__icon {
+    border-color: transparent;
+
+    &::before {
+      transform: translateY($line-gap) rotate(45deg);
+    }
+
+    &::after {
+      transform: translateY(calc(#{$line-gap} * -1)) rotate(-45deg);
+    }
+  }
+}

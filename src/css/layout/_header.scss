@@ -1,15 +1,15 @@
-@use '../abstracts' as *;
-
+// <header class="header"> is full width (the border), .header__inner is a .container inside it
 .header {
-  @include container;
+  border-bottom: 1px solid var(--color-border);
 
-  display: flex;
-  flex-wrap: wrap;
-  gap: $gutter;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: $gutter;
-  border-bottom: 1px solid $color-border;
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gutter);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--gutter);
+  }
 
   &__logo {
     font-size: 1.25rem;
@@ -20,7 +20,7 @@
 
   &__nav {
     display: flex;
-    gap: $gutter;
+    gap: var(--gutter);
 
     a[aria-current='page'] {
       font-weight: 700;

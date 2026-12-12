@@ -6,32 +6,57 @@
   box-sizing: border-box;
 }
 
-* {
-  margin: 0;
-}
-
 html {
   text-size-adjust: 100%; // Autoprefixer adds the vendor prefix where needed
 }
 
-body {
-  min-height: 100vh;
-}
-
-img,
-picture,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+figure,
+dl,
+dd {
+  margin: 0;
 }
 
 input,
 button,
-textarea,
-select {
+select,
+optgroup,
+textarea {
   font: inherit;
+  color: inherit;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+address {
+  font-style: normal;
+}
+
+textarea {
+  resize: vertical;
+}
+
+// The hidden attribute wins over any display value, except hidden="until-found"
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
 }
 
 p,
@@ -42,4 +67,16 @@ h4,
 h5,
 h6 {
   overflow-wrap: break-word;
+}
+
+// No animations for people who asked their system to reduce motion
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

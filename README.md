@@ -128,8 +128,8 @@ SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
   In prod, lint errors fail the build before anything is compiled. In dev linting is off by default (`css.lint.enabled` in `gulp/config.js`).
   `npx gulp lintCss` runs it through Gulp.
 
-Starter structure (simple 7-1 style): `abstracts/` (variables, mixins), `base/` (reset, typography), `layout/` (header, main, footer), `components/` (button example).
-In a partial: `@use '../abstracts' as *;` gives access to the variables and mixins (`respond('md')`, `container`).
+Starter structure (simple 7-1 style): `abstracts/` (variables, mixins), `base/` (reset, base styles, root tokens), `layout/` (header, main, footer), `components/` (button example).
+In a partial: `@use '../abstracts' as *;` gives access to the variables and mixins (`mq-up('md')`, `hover`).
 
 ## JS
 
@@ -170,7 +170,7 @@ Accepted: `.ttf`, `.otf`, `.woff`, `.woff2`. The output is always **`.woff2`**, 
    @include font-face('Inter', 'inter/Inter-Italic', $style: italic);
    @include font-face('Inter Variable', 'inter/InterVariable', $weight: '100 900');
    ```
-   The second argument is the path inside `dist/assets/fonts` without the extension. Then set `$font-family-base` in `abstracts/_variables.scss`.
+   The second argument is the path inside `dist/assets/fonts` without the extension. Then set the `--font-family-base` token in `base/_root.scss`.
 
    **Fonts split by alphabet** take a `$unicode-range`: the browser then downloads only the files whose characters the page uses.
    `$google-subsets` in `abstracts/_variables.scss` holds the Google ranges (`cyrillic-ext`, `cyrillic`, `latin`); the third argument is the weight (a range for variable fonts):
@@ -216,7 +216,7 @@ Two folders, each keeps its structure in `dist`:
     <img src="{{ root }}assets/img/hero.jpg" alt="..." width="1200" height="600">
   </picture>
   ```
-  Content images (outside `assets`): `uploads/images/...`. In SCSS: `url('#{$img-path}bg.jpg')` or `image-set()` with the `.avif`/`.webp` files.
+  Content images (outside `assets`): `uploads/images/...`. In SCSS: `url('../img/bg.jpg')` (the CSS is in `assets/css`, the images in `assets/img`) or `image-set()` with the `.avif`/`.webp` files.
 - **Live updates:** adding or changing an image in dev converts it and reloads the page. A deleted image stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
 - **Errors:** an unreadable image or two sources producing the same file (e.g. `hero.jpg` + `hero.png`, both give `hero.webp`) is logged in dev and fails the prod build.
 - The dev server sends `.avif` as `image/avif` (BrowserSync does not know the type, `gulp/config.js` adds it).
