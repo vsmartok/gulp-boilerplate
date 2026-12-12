@@ -3,7 +3,8 @@ import path from 'node:path';
 import { config, isProd } from '../config.js';
 
 // Names templates already use for build-time globals (config.html.globals)
-const RESERVED_GLOBALS = new Set(Object.keys(config.html.globals));
+// plus "root", the per-page path to the site root that html.js passes to every page
+const RESERVED_GLOBALS = new Set([...Object.keys(config.html.globals), 'root']);
 const VALID_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 
 // site-data.json -> siteData

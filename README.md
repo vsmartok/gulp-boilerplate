@@ -45,6 +45,7 @@ Nunjucks is rendered directly (no Gulp plugin). Every file in `src/html/pages/` 
   Prettier also rejects mismatched or stray closing tags, which fails the build. Options: `html.format` in `gulp/config.js`
   (`html.format.enabled: true` formats in dev too). Line numbers in a Prettier error refer to the rendered HTML, not the `.njk` source.
 - **Minification:** `html.minify` in `gulp/config.js` (off by default; when on, it replaces formatting).
+- **Links and sub-folders:** every page gets `root`, the relative path to the site root: use `{{ root }}assets/...` (see [Links and sub-folders](#links-and-sub-folders)).
 
 ### Validation
 
@@ -58,6 +59,29 @@ Rules live in `.htmlvalidate.json` (`recommended` + `prettier`, so Prettier's `<
 
 Line numbers in the report refer to the built file in `dist/`, not to the `.njk` source.
 
+### Links and sub-folders
+
+Pages can live in sub-folders of `src/html/pages` (`pages/blog/post.njk` -> `dist/blog/post.html`). Relative links are resolved by the browser from the page's own folder,
+so `assets/css/style.css` would be looked up in `/blog/assets/...` and fail. To avoid that, every page is rendered with **`root`**: the relative path from the page to the site root.
+
+| Page                       | `{{ root }}` | `{{ root }}assets/css/style.css` becomes |
+| -------------------------- | ------------ | ---------------------------------------- |
+| `pages/index.njk`          | (empty)      | `assets/css/style.css`                   |
+| `pages/blog/post.njk`      | `../`        | `../assets/css/style.css`                |
+| `pages/blog/2025/post.njk` | `../../`     | `../../assets/css/style.css`             |
+
+Put `{{ root }}` in front of every link to something in the site root: assets, `uploads/...`, public files and other pages:
+
+```html
+<link rel="stylesheet" href="{{ root }}assets/css/style{{ cssExt }}">
+<a href="{{ root }}about.html">About</a>
+<img src="{{ root }}assets/img/logo.png" alt="">
+```
+
+`base.njk` and the header already do it; the menu in `site.json` keeps plain `"href": "about.html"` and the header adds `{{ root }}`.
+The paths stay relative, so the built pages work when opened from disk, from any folder of a domain, and when handed over to a CMS.
+`root` is a reserved name (a `data/root.json` fails the build). Links inside the CSS are not affected: they are resolved from the CSS file.
+
 ## CSS
 
 SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
@@ -69,7 +93,7 @@ SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
 
 - **Entry points:** every top-level `src/css/*.scss` is compiled to its own file (`style.scss` -> `style.css`).
   Partials (`_*.scss`) and sub-folders are reached through `@use`.
-- **Templates** link the stylesheet with `href="assets/css/style{{ cssExt }}"`: `cssExt` is `.css` in dev and `.min.css` in prod.
+- **Templates** link the stylesheet with `href="{{ root }}assets/css/style{{ cssExt }}"`: `cssExt` is `.css` in dev and `.min.css` in prod.
 - **Live updates:** in dev, changed styles are injected into the open page without a reload; HTML changes reload the page.
 - **Errors:** a Sass error in dev is logged and watch keeps running; in prod it fails the build.
 - **Browsers:** Autoprefixer follows `browserslist` in `package.json`.
@@ -90,7 +114,7 @@ In a partial: `@use '../abstracts' as *;` gives access to the variables and mixi
 | prod | `assets/js/main.min.js` | minified only, no sourcemap                                              |
 
 - **Entry points:** every top-level `src/js/*.js` is bundled into its own file (`main.js` -> `main.js`). Put modules in sub-folders (`src/js/modules/`) and `import` them.
-- **Format:** IIFE, so a normal `<script src="assets/js/main{{ jsExt }}" defer>` works everywhere (no `type="module"`). `jsExt` is `.js` in dev and `.min.js` in prod.
+- **Format:** IIFE, so a normal `<script src="{{ root }}assets/js/main{{ jsExt }}" defer>` works everywhere (no `type="module"`). `jsExt` is `.js` in dev and `.min.js` in prod.
 - **Browsers:** syntax is lowered to the `browserslist` targets in `package.json`, the same list Autoprefixer uses. Polyfills are not added: import them yourself if you need them.
 - **Live updates:** JS cannot be injected into a running page, so in dev the page is reloaded after a rebuild (`js.reload` in `gulp/config.js`).
 - **Errors:** an esbuild error in dev is logged and watch keeps running; in prod it fails the build.
@@ -160,9 +184,9 @@ Two folders, each keeps its structure in `dist`:
 - **Markup** is written by hand, the fallback goes last:
   ```html
   <picture>
-    <source srcset="assets/img/hero.avif" type="image/avif">
-    <source srcset="assets/img/hero.webp" type="image/webp">
-    <img src="assets/img/hero.jpg" alt="..." width="1200" height="600">
+    <source srcset="{{ root }}assets/img/hero.avif" type="image/avif">
+    <source srcset="{{ root }}assets/img/hero.webp" type="image/webp">
+    <img src="{{ root }}assets/img/hero.jpg" alt="..." width="1200" height="600">
   </picture>
   ```
   Content images (outside `assets`): `uploads/images/...`. In SCSS: `url('#{$img-path}bg.jpg')` or `image-set()` with the `.avif`/`.webp` files.
@@ -178,7 +202,7 @@ Put one icon per file in `src/icons` (sub-folders are allowed). The build makes 
   An id must start with a letter and contain only letters, digits, `-` and `_`; two files giving the same id fail the prod build.
 - **Markup** (the sprite is a separate file, so the page and the sprite must be on the same origin):
   ```html
-  <svg class="icon" width="24" height="24" aria-hidden="true"><use href="assets/sprite.svg#arrow"></use></svg>
+  <svg class="icon" width="24" height="24" aria-hidden="true"><use href="{{ root }}assets/sprite.svg#arrow"></use></svg>
   ```
   Size the icon with `width`/`height` or CSS; for an icon without visible text add `role="img"` and an `aria-label` (or a `<title>`) to the `<svg>` instead of `aria-hidden`.
 - **Optimization:** [SVGO](https://svgo.dev) cleans each icon (editor metadata, comments, `<title>`, path data); a `viewBox` is kept or derived from `width`/`height`,
@@ -195,7 +219,7 @@ Put one icon per file in `src/icons` (sub-folders are allowed). The build makes 
 
 - Any file goes: `.mp4`, `.webm`, `.ogv`, posters, subtitles (`.vtt`). Nothing is re-encoded, so keep the files web-ready (H.264/AAC `.mp4`, or `.webm`) before you add them.
   `.gitkeep`, `.DS_Store` and `Thumbs.db` are skipped (`videos.exclude` in `gulp/config.js`).
-- Markup is written by hand: `<video controls poster="uploads/videos/intro.jpg"><source src="uploads/videos/intro.webm" type="video/webm"><source src="uploads/videos/intro.mp4" type="video/mp4"></video>`.
+- Markup is written by hand: `<video controls poster="{{ root }}uploads/videos/intro.jpg"><source src="{{ root }}uploads/videos/intro.webm" type="video/webm"><source src="{{ root }}uploads/videos/intro.mp4" type="video/mp4"></video>`.
 - **Big files are not copied twice:** a file whose copy in `dist` has the same size and is not older is left alone, so after one change in dev only that file is copied.
   The first copy after `dist` is cleaned (every `npm run dev` / `build` starts clean) copies everything; on file systems with copy-on-write (e.g. btrfs, APFS) it is an instant clone.
 - **Same in dev and prod.** In dev adding or changing a video copies it and reloads the page; the dev server supports range requests, so seeking works.
@@ -217,7 +241,7 @@ Everything in `src/public` is copied **untouched** to the site root, keeping the
 
 - Any file type goes: favicons, `robots.txt`, `manifest`, JSON, PDFs, `.htaccess`. Dotfiles and dot-folders are copied too.
   `.gitkeep`, `.DS_Store` and `Thumbs.db` are skipped (`public.exclude` in `gulp/config.js`).
-- Nothing is processed, renamed or minified. To link a file from the pages, add the tag to `base.njk`, e.g. `<link rel="icon" href="favicon.ico">`.
+- Nothing is processed, renamed or minified. To link a file from the pages, add the tag to `base.njk`, e.g. `<link rel="icon" href="{{ root }}favicon.ico">`.
 - **Same in dev and prod.** In dev adding or changing a file copies it and reloads the page. A deleted file stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
 - **Collisions fail the prod build** (logged in dev): a file must not have the same output as a page (`src/public/index.html` vs `pages/index.njk`)
   or sit inside `assets/`, `uploads/images/` or `uploads/videos/`, which the build owns. `uploads/` itself is free for other files.
@@ -236,7 +260,7 @@ dist/
   uploads/videos/                  content videos, copied as they are
 ```
 
-Links in the templates are relative to the page, so a page in a sub-folder (`pages/blog/post.njk`) would need `../assets/...`.
+Every page is rendered with `root`, the relative path from the page to the site root, so links and assets work at any depth (see [Links and sub-folders](#links-and-sub-folders)).
 
 ## Structure
 
