@@ -67,6 +67,15 @@ export const paths = {
     dest: `${assetsDir}/js`,
   },
 
+  public: {
+    // Copied as is to the site root: src/public/robots.txt -> dist/robots.txt,
+    // src/public/data/a.json -> dist/data/a.json
+    src: `${srcDir}/public`,
+    // Watched in dev mode
+    watch: `${srcDir}/public/**/*`,
+    dest: distDir,
+  },
+
   sprite: {
     // One icon per .svg file (sub-folders allowed)
     src: `${srcDir}/icons`,
