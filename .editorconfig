@@ -1,0 +1,24 @@
+# https://editorconfig.org
+# Keeps the whitespace style the same in every editor. It describes what the project files already do:
+# UTF-8, LF line endings, 2 spaces for indentation, no trailing spaces, one newline at the end.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two trailing spaces are a line break in Markdown, so they must not be trimmed
+[*.md]
+trim_trailing_whitespace = false
+
+# Copied to dist byte for byte (public files, videos, content images, subtitles...):
+# the editor must not "fix" them
+[src/{public,uploads}/**]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
