@@ -114,6 +114,12 @@ export const config = {
     concurrency: 4,
   },
 
+  videos: {
+    // Everything in src/uploads/videos is copied untouched to dist/uploads/videos (any format:
+    // .mp4, .webm, .ogv, posters, subtitles...). Files with these names are skipped.
+    exclude: ['.gitkeep', '.DS_Store', 'Thumbs.db'],
+  },
+
   public: {
     // Everything in src/public is copied untouched to the site root, dotfiles included
     // (.htaccess, .well-known/...). Files with these names are skipped.

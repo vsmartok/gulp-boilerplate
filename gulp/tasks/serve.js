@@ -12,6 +12,7 @@ import { lintJsIfEnabled } from './lint-js.js';
 import { publicFiles } from './public.js';
 import { sprite } from './sprite.js';
 import { validateIfEnabled } from './validate.js';
+import { videos } from './videos.js';
 
 export function reload(done) {
   server.reload();
@@ -33,6 +34,8 @@ export function watch(done) {
   gulp.watch(paths.fonts.watch, config.watch, fonts);
   // The images task reloads the page itself (converted images come from the cache)
   gulp.watch(paths.imagesWatch, config.watch, images);
+  // The videos task reloads the page itself, and copies only the new or changed files
+  gulp.watch(paths.videos.watch, config.watch, videos);
   // The sprite task reloads the page itself
   gulp.watch(paths.sprite.watch, config.watch, sprite);
   // The public task reloads the page itself

@@ -44,6 +44,14 @@ export const paths = {
   // Watched in dev mode
   imagesWatch: [`${srcDir}/img/**/*`, `${srcDir}/uploads/images/**/*`],
 
+  // Content videos: copied as they are, src/uploads/videos -> dist/uploads/videos
+  videos: {
+    src: `${srcDir}/uploads/videos`,
+    // Watched in dev mode
+    watch: `${srcDir}/uploads/videos/**/*`,
+    dest: `${distDir}/uploads/videos`,
+  },
+
   // Build cache (not tracked by git): converted images are reused between builds
   cache: {
     images: '.cache/images',

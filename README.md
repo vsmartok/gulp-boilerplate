@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images, 6 SVG sprite, 7 Public files. Requires Node.js 22+.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images, 6 SVG sprite, 7 Public files, 8 Videos. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -189,6 +189,20 @@ Put one icon per file in `src/icons` (sub-folders are allowed). The build makes 
 - **Errors:** an invalid or duplicate id, a broken SVG, or a file without a `viewBox` and `width`/`height` is logged in dev and fails the prod build.
 - Icons are not bundled in the repo: add your own.
 
+## Videos
+
+`src/uploads/videos` is copied **untouched** to `dist/uploads/videos`, keeping the folder structure (next to the content images in `uploads/images`).
+
+- Any file goes: `.mp4`, `.webm`, `.ogv`, posters, subtitles (`.vtt`). Nothing is re-encoded, so keep the files web-ready (H.264/AAC `.mp4`, or `.webm`) before you add them.
+  `.gitkeep`, `.DS_Store` and `Thumbs.db` are skipped (`videos.exclude` in `gulp/config.js`).
+- Markup is written by hand: `<video controls poster="uploads/videos/intro.jpg"><source src="uploads/videos/intro.webm" type="video/webm"><source src="uploads/videos/intro.mp4" type="video/mp4"></video>`.
+- **Big files are not copied twice:** a file whose copy in `dist` has the same size and is not older is left alone, so after one change in dev only that file is copied.
+  The first copy after `dist` is cleaned (every `npm run dev` / `build` starts clean) copies everything; on file systems with copy-on-write (e.g. btrfs, APFS) it is an instant clone.
+- **Same in dev and prod.** In dev adding or changing a video copies it and reloads the page; the dev server supports range requests, so seeking works.
+  A deleted video stays in `dist` until the next `npm run dev`.
+- Videos can be large: decide whether they belong in git (git LFS, or keep them out of the repo and add them locally).
+- `npx gulp videos` runs only this task.
+
 ## Public files
 
 Everything in `src/public` is copied **untouched** to the site root, keeping the folder structure:
@@ -206,7 +220,7 @@ Everything in `src/public` is copied **untouched** to the site root, keeping the
 - Nothing is processed, renamed or minified. To link a file from the pages, add the tag to `base.njk`, e.g. `<link rel="icon" href="favicon.ico">`.
 - **Same in dev and prod.** In dev adding or changing a file copies it and reloads the page. A deleted file stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
 - **Collisions fail the prod build** (logged in dev): a file must not have the same output as a page (`src/public/index.html` vs `pages/index.njk`)
-  or sit inside `assets/` or `uploads/images/`, which the build owns. `uploads/` itself is free for other files.
+  or sit inside `assets/`, `uploads/images/` or `uploads/videos/`, which the build owns. `uploads/` itself is free for other files.
 - `npx gulp public` runs only this task.
 
 ## Output layout
@@ -218,7 +232,8 @@ dist/
   assets/
     css/   js/   fonts/   img/     built styles, scripts, fonts, design images
     sprite.svg                     SVG icons
-  uploads/images/                  content images
+  uploads/images/                  content images (+ WebP/AVIF)
+  uploads/videos/                  content videos, copied as they are
 ```
 
 Links in the templates are relative to the page, so a page in a sub-folder (`pages/blog/post.njk`) would need `../assets/...`.
@@ -233,7 +248,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
-gulp/tasks/          clean, html, css, js, fonts, images, sprite, public, validate, lint-css, lint-js, serve (BrowserSync + watch)
+gulp/tasks/          clean, html, css, js, fonts, images, videos, sprite, public, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
@@ -246,6 +261,7 @@ src/icons/           SVG icons, built to dist/assets/sprite.svg
 src/public/          copied untouched to the site root (favicon, robots.txt, manifest, JSON...)
 src/img/             design images, copied + WebP/AVIF to dist/assets/img
 src/uploads/images/  content images, copied + WebP/AVIF to dist/uploads/images
+src/uploads/videos/  content videos, copied untouched to dist/uploads/videos
 .cache/              image conversion cache (not tracked by git)
 dist/                build output (not tracked by git)
 ```
