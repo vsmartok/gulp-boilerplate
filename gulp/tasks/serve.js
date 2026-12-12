@@ -9,6 +9,7 @@ import { images } from './images.js';
 import { js } from './js.js';
 import { lintCssIfEnabled } from './lint-css.js';
 import { lintJsIfEnabled } from './lint-js.js';
+import { sprite } from './sprite.js';
 import { validateIfEnabled } from './validate.js';
 
 export function reload(done) {
@@ -31,5 +32,7 @@ export function watch(done) {
   gulp.watch(paths.fonts.watch, config.watch, fonts);
   // The images task reloads the page itself (converted images come from the cache)
   gulp.watch(paths.imagesWatch, config.watch, images);
+  // The sprite task reloads the page itself
+  gulp.watch(paths.sprite.watch, config.watch, sprite);
   done();
 }

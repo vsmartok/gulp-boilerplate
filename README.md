@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images. Requires Node.js 22+.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images, 6 SVG sprite. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -64,12 +64,12 @@ SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
 
 | Mode | Output                | Details                                                                       |
 | ---- | --------------------- | ----------------------------------------------------------------------------- |
-| dev  | `css/style.css`       | readable, with sourcemap (`style.css.map`) so DevTools show the `.scss` files |
-| prod | `css/style.min.css`   | minified only, no sourcemap                                                   |
+| dev  | `assets/css/style.css` | readable, with sourcemap (`style.css.map`) so DevTools show the `.scss` files |
+| prod | `assets/css/style.min.css` | minified only, no sourcemap                                                   |
 
 - **Entry points:** every top-level `src/css/*.scss` is compiled to its own file (`style.scss` -> `style.css`).
   Partials (`_*.scss`) and sub-folders are reached through `@use`.
-- **Templates** link the stylesheet with `href="css/style{{ cssExt }}"`: `cssExt` is `.css` in dev and `.min.css` in prod.
+- **Templates** link the stylesheet with `href="assets/css/style{{ cssExt }}"`: `cssExt` is `.css` in dev and `.min.css` in prod.
 - **Live updates:** in dev, changed styles are injected into the open page without a reload; HTML changes reload the page.
 - **Errors:** a Sass error in dev is logged and watch keeps running; in prod it fails the build.
 - **Browsers:** Autoprefixer follows `browserslist` in `package.json`.
@@ -86,11 +86,11 @@ In a partial: `@use '../abstracts' as *;` gives access to the variables and mixi
 
 | Mode | Output             | Details                                                                  |
 | ---- | ------------------ | ------------------------------------------------------------------------ |
-| dev  | `js/main.js`       | readable, with sourcemap (`main.js.map`) so DevTools show the sources    |
-| prod | `js/main.min.js`   | minified only, no sourcemap                                              |
+| dev  | `assets/js/main.js` | readable, with sourcemap (`main.js.map`) so DevTools show the sources    |
+| prod | `assets/js/main.min.js` | minified only, no sourcemap                                              |
 
 - **Entry points:** every top-level `src/js/*.js` is bundled into its own file (`main.js` -> `main.js`). Put modules in sub-folders (`src/js/modules/`) and `import` them.
-- **Format:** IIFE, so a normal `<script src="js/main{{ jsExt }}" defer>` works everywhere (no `type="module"`). `jsExt` is `.js` in dev and `.min.js` in prod.
+- **Format:** IIFE, so a normal `<script src="assets/js/main{{ jsExt }}" defer>` works everywhere (no `type="module"`). `jsExt` is `.js` in dev and `.min.js` in prod.
 - **Browsers:** syntax is lowered to the `browserslist` targets in `package.json`, the same list Autoprefixer uses. Polyfills are not added: import them yourself if you need them.
 - **Live updates:** JS cannot be injected into a running page, so in dev the page is reloaded after a rebuild (`js.reload` in `gulp/config.js`).
 - **Errors:** an esbuild error in dev is logged and watch keeps running; in prod it fails the build.
@@ -102,7 +102,7 @@ In a partial: `@use '../abstracts' as *;` gives access to the variables and mixi
 
 ## Fonts
 
-Put font files in `src/fonts` (sub-folders are kept: `src/fonts/inter/Inter-Regular.ttf` -> `dist/fonts/inter/Inter-Regular.woff2`).
+Put font files in `src/fonts` (sub-folders are kept: `src/fonts/inter/Inter-Regular.ttf` -> `dist/assets/fonts/inter/Inter-Regular.woff2`).
 Accepted: `.ttf`, `.otf`, `.woff`, `.woff2`. The output is always **`.woff2`**, supported by every current browser and the smallest format.
 
 1. **Build** (`fonts` task, same in dev and prod): `.ttf` / `.otf` / `.woff` are converted to `.woff2`. With subsetting off, a `.woff2` is copied untouched.
@@ -119,7 +119,7 @@ Accepted: `.ttf`, `.otf`, `.woff`, `.woff2`. The output is always **`.woff2`**, 
    @include font-face('Inter', 'inter/Inter-Italic', $style: italic);
    @include font-face('Inter Variable', 'inter/InterVariable', $weight: '100 900');
    ```
-   The second argument is the path inside `dist/fonts` without the extension. Then set `$font-family-base` in `abstracts/_variables.scss`.
+   The second argument is the path inside `dist/assets/fonts` without the extension. Then set `$font-family-base` in `abstracts/_variables.scss`.
 
    **Fonts split by alphabet** take a `$unicode-range`: the browser then downloads only the files whose characters the page uses.
    `$google-subsets` in `abstracts/_variables.scss` holds the Google ranges (`cyrillic-ext`, `cyrillic`, `latin`); the third argument is the weight (a range for variable fonts):
@@ -148,7 +148,7 @@ Two folders, each keeps its structure in `dist`:
 
 | Source                   | Output                      | What it is                                             |
 | ------------------------ | --------------------------- | ------------------------------------------------------ |
-| `src/img/`               | `dist/img/`                 | design images (backgrounds, logos, icons)              |
+| `src/img/`               | `dist/assets/img/`          | design images (backgrounds, logos, icons)              |
 | `src/uploads/images/`    | `dist/uploads/images/`      | content images (what a CMS user would upload)          |
 
 - **Originals are copied untouched** (`.jpg`, `.png`, `.svg`, `.gif`, `.ico`, ... anything). They are the fallback, nothing is re-compressed.
@@ -160,15 +160,47 @@ Two folders, each keeps its structure in `dist`:
 - **Markup** is written by hand, the fallback goes last:
   ```html
   <picture>
-    <source srcset="img/hero.avif" type="image/avif">
-    <source srcset="img/hero.webp" type="image/webp">
-    <img src="img/hero.jpg" alt="..." width="1200" height="600">
+    <source srcset="assets/img/hero.avif" type="image/avif">
+    <source srcset="assets/img/hero.webp" type="image/webp">
+    <img src="assets/img/hero.jpg" alt="..." width="1200" height="600">
   </picture>
   ```
-  Content images: `uploads/images/...`. In SCSS: `url('#{$img-path}bg.jpg')` or `image-set()` with the `.avif`/`.webp` files.
+  Content images (outside `assets`): `uploads/images/...`. In SCSS: `url('#{$img-path}bg.jpg')` or `image-set()` with the `.avif`/`.webp` files.
 - **Live updates:** adding or changing an image in dev converts it and reloads the page. A deleted image stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
 - **Errors:** an unreadable image or two sources producing the same file (e.g. `hero.jpg` + `hero.png`, both give `hero.webp`) is logged in dev and fails the prod build.
 - The dev server sends `.avif` as `image/avif` (BrowserSync does not know the type, `gulp/config.js` adds it).
+
+## SVG sprite
+
+Put one icon per file in `src/icons` (sub-folders are allowed). The build makes a single `dist/assets/sprite.svg` out of them, one `<symbol>` per file.
+
+- **Id:** the file name without the extension, sub-folders joined with `-`: `arrow.svg` -> `arrow`, `ui/close.svg` -> `ui-close`.
+  An id must start with a letter and contain only letters, digits, `-` and `_`; two files giving the same id fail the prod build.
+- **Markup** (the sprite is a separate file, so the page and the sprite must be on the same origin):
+  ```html
+  <svg class="icon" width="24" height="24" aria-hidden="true"><use href="assets/sprite.svg#arrow"></use></svg>
+  ```
+  Size the icon with `width`/`height` or CSS; for an icon without visible text add `role="img"` and an `aria-label` (or a `<title>`) to the `<svg>` instead of `aria-hidden`.
+- **Optimization:** [SVGO](https://svgo.dev) cleans each icon (editor metadata, comments, `<title>`, path data); a `viewBox` is kept or derived from `width`/`height`,
+  and ids/classes inside an icon (gradients, clip paths) are prefixed with the icon id so they cannot clash.
+- **Colors:** every color of an icon is replaced with `currentColor`, so CSS `color` controls it (`fill="none"` is kept for stroke icons).
+  A multicolor icon keeps its colors when the file name starts with `color-` (`sprite.colorPrefix` in `gulp/config.js`); the prefix is not part of the id: `color-logo.svg` -> `logo`.
+- **Same in dev and prod.** In dev adding, changing or deleting an icon rebuilds the sprite and reloads the page.
+- **Errors:** an invalid or duplicate id, a broken SVG, or a file without a `viewBox` and `width`/`height` is logged in dev and fails the prod build.
+- Icons are not bundled in the repo: add your own.
+
+## Output layout
+
+```
+dist/
+  index.html, about.html, ...      pages (src/html/pages)
+  assets/
+    css/   js/   fonts/   img/     built styles, scripts, fonts, design images
+    sprite.svg                     SVG icons
+  uploads/images/                  content images
+```
+
+Links in the templates are relative to the page, so a page in a sub-folder (`pages/blog/post.njk`) would need `../assets/...`.
 
 ## Structure
 
@@ -180,7 +212,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
-gulp/tasks/          clean, html, css, js, fonts, images, validate, lint-css, lint-js, serve (BrowserSync + watch)
+gulp/tasks/          clean, html, css, js, fonts, images, sprite, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
@@ -188,8 +220,9 @@ src/html/partials/   page parts ({% include "partials/header.njk" %})
 src/html/data/       JSON files, each becomes a template global
 src/css/             SCSS sources (style.scss is the entry point)
 src/js/              JS sources (main.js is the entry point, modules/ for the rest)
-src/fonts/           font files (.ttf/.otf/.woff/.woff2), built to dist/fonts as .woff2
-src/img/             design images, copied + WebP/AVIF to dist/img
+src/fonts/           font files (.ttf/.otf/.woff/.woff2), built to dist/assets/fonts as .woff2
+src/icons/           SVG icons, built to dist/assets/sprite.svg
+src/img/             design images, copied + WebP/AVIF to dist/assets/img
 src/uploads/images/  content images, copied + WebP/AVIF to dist/uploads/images
 .cache/              image conversion cache (not tracked by git)
 dist/                build output (not tracked by git)

@@ -24,7 +24,7 @@ function renameToMin() {
   });
 }
 
-// Sass -> Autoprefixer (+ cssnano in prod) -> dist/css
+// Sass -> Autoprefixer (+ cssnano in prod) -> dist/assets/css
 export async function css() {
   const plugins = [autoprefixer()];
   if (config.css.minify) plugins.push(cssnano());

@@ -8,7 +8,7 @@ import { server } from '../utils/server.js';
 
 const { isProd } = config;
 
-// Bundle each entry (with its imports and npm packages) into dist/js
+// Bundle each entry (with its imports and npm packages) into dist/assets/js
 export async function js() {
   const entryPoints = [];
   for await (const file of glob(paths.js.entries)) entryPoints.push(path.resolve(file));
