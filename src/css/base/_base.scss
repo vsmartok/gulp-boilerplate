@@ -1,0 +1,67 @@
+@use '../abstracts' as *;
+
+body {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: var(--line-height-heading);
+}
+
+// Mobile-first sizes; the two big headings grow smoothly with the screen (fluid() -> clamp())
+h1 {
+  font-size: fluid(32px, 40px);
+}
+
+h2 {
+  font-size: fluid(28px, 32px);
+}
+
+h3 {
+  font-size: rem(24px);
+}
+
+h4 {
+  font-size: rem(20px);
+}
+
+h5,
+h6 {
+  font-size: rem(16px);
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.15em;
+
+  @include hover {
+    color: var(--color-accent-hover);
+  }
+}
+
+hr {
+  height: 1px;
+  background-color: var(--color-border);
+  border: 0;
+}
+
+::selection {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+// Keyboard focus, the same everywhere. Override --focus-color / --focus-offset on an element
+// (they are inherited) to change the ring for a whole block, e.g. on a dark background.
+:focus-visible {
+  outline: 3px solid var(--focus-color, var(--color-accent));
+  outline-offset: var(--focus-offset, 2px);
+}

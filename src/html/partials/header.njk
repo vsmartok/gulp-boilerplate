@@ -1,8 +1,10 @@
 <header class="header">
-  <a class="header__logo" href="{{ root }}index.html">{{ site.name }}</a>
-  <nav class="header__nav">
-    {% for item in site.nav %}
-    <a href="{{ root }}{{ item.href }}"{% if item.id == page %} aria-current="page"{% endif %}>{{ item.title }}</a>
-    {% endfor %}
-  </nav>
+  <div class="container header__inner">
+    <a class="header__logo" href="{{ root }}index.html">{{ site.name }}</a>
+    <nav class="header__nav">
+      {% for item in site.nav %}
+      <a href="{{ root }}{{ item.href }}"{% if item.id == page %} aria-current="page"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
+    </nav>
+  </div>
 </header>

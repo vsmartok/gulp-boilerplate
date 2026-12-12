@@ -27,11 +27,8 @@ function svgoOptions(id, keepColors) {
       {
         name: 'preset-default',
         params: {
-          overrides: {
-            // The symbol needs a viewBox to scale
-            removeViewBox: false,
-            ...(keepColors ? {} : { convertColors: { currentColor: true } }),
-          },
+          // (The viewBox is kept: removeViewBox is not part of the preset in svgo 4.)
+          overrides: keepColors ? {} : { convertColors: { currentColor: true } },
         },
       },
       // A <title> inside a symbol would show as a tooltip on every icon; give the <svg> that uses

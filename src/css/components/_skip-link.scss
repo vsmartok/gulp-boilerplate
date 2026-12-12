@@ -1,0 +1,29 @@
+@use '../abstracts' as *;
+
+// "Skip to content" for keyboard users (WCAG 2.4.1): hidden above the screen until it gets
+// focus (the first Tab on the page), then it slides in. It stays focusable the whole time.
+//   <a class="skip-link" href="#main">Skip to content</a>   first element of <body>
+//   <main id="main" tabindex="-1">                           the target needs an id and tabindex
+// Tuning, read with a fallback (set them on .skip-link or on any ancestor):
+//   --skip-link-color  --skip-link-bg  --skip-link-z-index
+.skip-link {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: var(--skip-link-z-index, 1000);
+  padding: 0.75rem 1.5rem;
+  color: var(--skip-link-color, var(--color-bg));
+  background-color: var(--skip-link-bg, var(--color-text));
+  border-radius: var(--radius);
+  transform: translateY(calc(-100% - 2rem));
+  transition: transform var(--transition-duration) ease;
+
+  &:focus {
+    transform: none;
+  }
+
+  // Keeps the text color when the mouse is over the focused link (the global a:hover would change it)
+  @include hover {
+    color: var(--skip-link-color, var(--color-bg));
+  }
+}

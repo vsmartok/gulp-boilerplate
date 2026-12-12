@@ -1,11 +1,15 @@
-@use '../abstracts' as *;
+// Sticky footer: the page is a column and <main> takes the free space, so the footer stays at
+// the bottom of the screen even when the content is short. Header, main and footer are direct
+// children of <body> (see layouts/base.njk); <script> elements do not take part in the layout.
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; // the visible height on mobile, where the browser bars come and go
+}
 
+// <main class="container">: the width comes from .container, here only the height and spacing
 main {
-  @include container;
-
-  padding-block: $gutter * 2;
-
-  @include respond('md') {
-    padding-block: $gutter * 3;
-  }
+  flex: 1 0 auto;
+  padding-block: var(--space-4);
 }

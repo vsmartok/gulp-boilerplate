@@ -1,0 +1,52 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+@use 'variables';
+
+// px from the design -> rem: font-size: rem(18px) -> 1.125rem. The base is the 16px browser default.
+@function rem($value, $base: 16px) {
+  @if math.unit($value) != 'px' {
+    @error 'rem() expects a value in px, got #{$value}';
+  }
+
+  @return math.div($value, $base) * 1rem;
+}
+
+// The value of a breakpoint by name: breakpoint('md') -> 48rem
+@function breakpoint($name) {
+  @if not map.has-key(variables.$breakpoints, $name) {
+    @error 'Unknown breakpoint "#{$name}". Available: #{map.keys(variables.$breakpoints)}';
+  }
+
+  @return map.get(variables.$breakpoints, $name);
+}
+
+// Rounds to 4 decimals, so the generated values stay short
+@function -round($value) {
+  @return math.div(math.round($value * 10000), 10000);
+}
+
+// A size that grows smoothly with the viewport, with no breakpoints: from $min (at a viewport
+// $min-vw wide) to $max (at $max-vw), and it stays at $min / $max outside that range.
+// All values in px, like in the design:
+//   font-size: fluid(28px, 40px);  ->  clamp(1.75rem, 1.4286rem + 1.4286vw, 2.5rem)
+//   padding-block: fluid(24px, 64px, 375px, 1440px);  (own viewport range)
+// It is not called clamp() on purpose: that name belongs to the CSS function.
+@function fluid($min, $max, $min-vw: 360px, $max-vw: 1200px) {
+  @each $value in $min, $max, $min-vw, $max-vw {
+    @if math.unit($value) != 'px' {
+      @error 'fluid() expects values in px, got #{$value}';
+    }
+  }
+
+  @if $max-vw <= $min-vw {
+    @error 'fluid(): $max-vw (#{$max-vw}) must be greater than $min-vw (#{$min-vw})';
+  }
+
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $intercept: $min - $slope * $min-vw;
+
+  @return string.unquote(
+    'clamp(#{-round(rem(math.min($min, $max)))}, #{-round(rem($intercept))} + #{-round($slope * 100)}vw, #{-round(rem(math.max($min, $max)))})'
+  );
+}

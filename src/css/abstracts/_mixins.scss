@@ -1,13 +1,33 @@
-@use 'sass:map';
-@use 'variables';
+@use 'functions';
 
-// Mobile-first media query: @include respond('md') { ... }
-@mixin respond($name) {
-  @if not map.has-key(variables.$breakpoints, $name) {
-    @error 'Unknown breakpoint "#{$name}". Available: #{map.keys(variables.$breakpoints)}';
+// Media queries by breakpoint name (see $breakpoints in _variables.scss), in the range syntax.
+// Mobile-first: write the base styles for small screens and add mq-up() for larger ones.
+
+// From a breakpoint and up: @include mq-up('md') { ... }  ->  @media (width >= 48rem)
+@mixin mq-up($name) {
+  @media (width >= #{functions.breakpoint($name)}) {
+    @content;
+  }
+}
+
+// Below a breakpoint, not including it: @include mq-down('md') { ... }  ->  @media (width < 48rem)
+@mixin mq-down($name) {
+  @media (width < #{functions.breakpoint($name)}) {
+    @content;
+  }
+}
+
+// From one breakpoint up to the next one, not including it:
+// @include mq-between('md', 'lg') { ... }  ->  @media (48rem <= width < 62rem)
+@mixin mq-between($from, $to) {
+  $from-value: functions.breakpoint($from);
+  $to-value: functions.breakpoint($to);
+
+  @if $from-value >= $to-value {
+    @error 'mq-between(): "#{$from}" (#{$from-value}) must be smaller than "#{$to}" (#{$to-value})';
   }
 
-  @media (min-width: map.get(variables.$breakpoints, $name)) {
+  @media (#{$from-value} <= width < #{$to-value}) {
     @content;
   }
 }
@@ -37,7 +57,9 @@
     font-style: $style;
     font-weight: #{$weight};
     font-display: $display;
-    src: url('#{variables.$font-path}#{$file}.woff2') format('woff2');
+
+    // ../fonts/ is the way from dist/assets/css to dist/assets/fonts (set in gulp/paths.js)
+    src: url('../fonts/#{$file}.woff2') format('woff2');
 
     @if $unicode-range {
       unicode-range: #{$unicode-range};
@@ -45,10 +67,20 @@
   }
 }
 
-// Centered page container
-@mixin container {
-  width: 100%;
-  max-width: variables.$container-width;
-  margin-inline: auto;
-  padding-inline: variables.$gutter;
+// Styles for devices with a real hover (mouse), so touch screens do not get "stuck" hover states:
+//   .link { @include hover { color: red; } }
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// Cuts a text to a number of lines and ends it with an ellipsis
+@mixin line-clamp($lines: 2) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
 }
