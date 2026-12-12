@@ -6,10 +6,10 @@
   <title>{% block title %}{{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   {% for font in fontPreload %}
-  <link rel="preload" href="assets/fonts/{{ font }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ root }}assets/fonts/{{ font }}" as="font" type="font/woff2" crossorigin>
   {% endfor %}
-  <link rel="stylesheet" href="assets/css/style{{ cssExt }}">
-  <script src="assets/js/main{{ jsExt }}" defer></script>
+  <link rel="stylesheet" href="{{ root }}assets/css/style{{ cssExt }}">
+  <script src="{{ root }}assets/js/main{{ jsExt }}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>
