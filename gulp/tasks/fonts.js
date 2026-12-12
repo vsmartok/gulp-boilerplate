@@ -19,7 +19,7 @@ function rangesToText(ranges) {
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
-// Converts every font in src/fonts to WOFF2 in dist/fonts (sub-folders are kept):
+// Converts every font in src/fonts to WOFF2 in dist/assets/fonts (sub-folders are kept):
 //   .woff2 -> copied as is (or subset, when subsetting is on)
 //   .ttf / .otf / .woff -> converted to .woff2 (and subset, when subsetting is on)
 async function build() {
@@ -33,7 +33,7 @@ async function build() {
     const outName = outRel.split(path.sep).join('/');
 
     if (outputs.has(outName)) {
-      throw new Error(`"${rel}" and "${outputs.get(outName)}" both produce fonts/${outName}`);
+      throw new Error(`"${rel}" and "${outputs.get(outName)}" both produce assets/fonts/${outName}`);
     }
     outputs.set(outName, rel);
 
@@ -59,7 +59,7 @@ async function build() {
     }
 
     const [before, after] = await Promise.all([stat(file), stat(outFile)]);
-    console.log(`[fonts] ${rel} -> fonts/${outName} (${kb(before.size)} -> ${kb(after.size)})`);
+    console.log(`[fonts] ${rel} -> assets/fonts/${outName} (${kb(before.size)} -> ${kb(after.size)})`);
   }
 
   // A typo in the preload list would produce a <link> to a missing file
@@ -67,7 +67,7 @@ async function build() {
   if (missing.length > 0) {
     throw new Error(
       `fonts.preload lists fonts that are not built: ${missing.join(', ')}. ` +
-        `Use output names relative to dist/fonts (.woff2). Available: ${[...outputs.keys()].join(', ') || 'none'}`,
+        `Use output names relative to dist/assets/fonts (.woff2). Available: ${[...outputs.keys()].join(', ') || 'none'}`,
     );
   }
 }

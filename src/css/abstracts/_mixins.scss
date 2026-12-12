@@ -13,7 +13,7 @@
 }
 
 // @font-face for a font built from src/fonts (always .woff2, see gulp/tasks/fonts.js).
-// $file is the path inside dist/fonts without the extension.
+// $file is the path inside dist/assets/fonts without the extension.
 //   @include font-face('Inter', 'inter/Inter-Regular');
 //   @include font-face('Inter', 'inter/Inter-Bold', $weight: 700);
 //   @include font-face('Inter', 'inter/Inter-Italic', $style: italic);

@@ -1,9 +1,9 @@
 // Design tokens. Import in any partial with: @use '../abstracts' as *;
 
-// Where the built fonts are, relative to the compiled CSS (dist/css -> dist/fonts)
+// Where the built fonts are, relative to the compiled CSS (dist/assets/css -> dist/assets/fonts)
 $font-path: '../fonts/';
 
-// Where the built design images are, relative to the compiled CSS (dist/css -> dist/img)
+// Where the built design images are, relative to the compiled CSS (dist/assets/css -> dist/assets/img)
 $img-path: '../img/';
 
 // unicode-range values of the Google Fonts subsets, for fonts split by alphabet

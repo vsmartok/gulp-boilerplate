@@ -3,10 +3,13 @@
 
 export const srcDir = 'src';
 export const distDir = 'dist';
+// Static assets of the site (css, js, fonts, design images, sprite). Content images are not here.
+export const assetsDir = `${distDir}/assets`;
 
 export const paths = {
   src: srcDir,
   dist: distDir,
+  assets: assetsDir,
 
   html: {
     // Nunjucks root: {% extends %} / {% include %} paths are resolved from here
@@ -23,18 +26,19 @@ export const paths = {
   },
 
   css: {
-    // Entry points: every top-level *.scss (style.scss -> css/style.css).
+    // Entry points: every top-level *.scss (style.scss -> assets/css/style.css).
     // Partials (_*.scss) and sub-folders are only reached through @use.
     entries: `${srcDir}/css/*.scss`,
     // Watched in dev mode (partials included)
     watch: `${srcDir}/css/**/*.scss`,
-    dest: `${distDir}/css`,
+    dest: `${assetsDir}/css`,
   },
 
   // Image folders: design images (img) and content images (uploads).
-  // Each one keeps its structure in dist: src/img -> dist/img, src/uploads/images -> dist/uploads/images
+  // Each one keeps its structure in dist:
+  //   src/img -> dist/assets/img, src/uploads/images -> dist/uploads/images
   images: [
-    { name: 'img', src: `${srcDir}/img`, dest: `${distDir}/img` },
+    { name: 'img', src: `${srcDir}/img`, dest: `${assetsDir}/img` },
     { name: 'uploads', src: `${srcDir}/uploads/images`, dest: `${distDir}/uploads/images` },
   ],
   // Watched in dev mode
@@ -51,15 +55,26 @@ export const paths = {
     entries: `${srcDir}/fonts/**/*.{ttf,otf,woff,woff2}`,
     // Watched in dev mode
     watch: `${srcDir}/fonts/**/*`,
-    dest: `${distDir}/fonts`,
+    dest: `${assetsDir}/fonts`,
   },
 
   js: {
-    // Entry points: every top-level *.js (main.js -> js/main.js). Modules live in sub-folders
-    // and are bundled through import.
+    // Entry points: every top-level *.js (main.js -> assets/js/main.js). Modules live in
+    // sub-folders and are bundled through import.
     entries: `${srcDir}/js/*.js`,
     // Watched in dev mode and linted (modules included)
     watch: `${srcDir}/js/**/*.js`,
-    dest: `${distDir}/js`,
+    dest: `${assetsDir}/js`,
+  },
+
+  sprite: {
+    // One icon per .svg file (sub-folders allowed)
+    src: `${srcDir}/icons`,
+    entries: `${srcDir}/icons/**/*.svg`,
+    // Watched in dev mode
+    watch: `${srcDir}/icons/**/*.svg`,
+    // Output: dist/assets/sprite.svg
+    dest: assetsDir,
+    file: 'sprite.svg',
   },
 };

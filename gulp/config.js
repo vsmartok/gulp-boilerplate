@@ -72,9 +72,9 @@ export const config = {
     globals: {
       isProd,
       isDev,
-      // Stylesheet extension: <link href="css/style{{ cssExt }}">
+      // Stylesheet extension: <link href="assets/css/style{{ cssExt }}">
       cssExt: isProd ? '.min.css' : '.css',
-      // Script extension: <script src="js/main{{ jsExt }}" defer>
+      // Script extension: <script src="assets/js/main{{ jsExt }}" defer>
       jsExt: isProd ? '.min.js' : '.js',
       // Fonts to preload (see fonts.preload below); rendered as <link rel="preload"> in <head>
       fontPreload,
@@ -114,9 +114,19 @@ export const config = {
     concurrency: 4,
   },
 
+  sprite: {
+    // Every .svg in src/icons becomes a <symbol> of dist/assets/sprite.svg, the id is the file
+    // name (sub-folders are joined with "-": ui/arrow.svg -> "ui-arrow"). Use it as
+    //   <svg class="icon"><use href="assets/sprite.svg#arrow"></use></svg>
+    // Icons are optimized with SVGO, and every color is replaced with currentColor, so CSS
+    // (color) controls them. A file name starting with this prefix keeps its own colors, and the
+    // prefix is dropped from the id: color-logo.svg -> "logo".
+    colorPrefix: 'color-',
+  },
+
   fonts: {
-    // Fonts from src/fonts are always built to .woff2 in dist/fonts (sub-folders are kept).
-    // Fonts to <link rel="preload"> on every page: paths relative to dist/fonts, .woff2 names.
+    // Fonts from src/fonts are always built to .woff2 in dist/assets/fonts (sub-folders are kept).
+    // Fonts to <link rel="preload"> on every page: paths relative to dist/assets/fonts, .woff2 names.
     // Preload only the 1-2 fonts used above the fold, e.g. ['inter/Inter-Regular.woff2'].
     // A name that is not built fails the build (prod) or is logged (dev).
     preload: fontPreload,
