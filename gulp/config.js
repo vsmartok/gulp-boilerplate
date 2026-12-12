@@ -23,6 +23,13 @@ export const config = {
     notify: false,
     ghostMode: false,
     logPrefix: 'starterkit',
+    // BrowserSync's MIME table does not know .avif and would send application/octet-stream
+    middleware: [
+      (req, res, next) => {
+        if (req.url.split('?')[0].endsWith('.avif')) res.setHeader('Content-Type', 'image/avif');
+        next();
+      },
+    ],
   },
 
   // Chokidar. If file changes are not picked up in Docker/WSL
@@ -90,6 +97,21 @@ export const config = {
       loadPaths: ['node_modules'],
     },
     // Target browsers for Autoprefixer: see "browserslist" in package.json
+  },
+
+  images: {
+    // Every file in src/img and src/uploads/images is copied as is. For each .jpg / .jpeg / .png
+    // a .webp and an .avif are generated next to it (hero.jpg -> hero.webp, hero.avif), the
+    // original stays as the fallback for <picture>. SVG, GIF, ICO and other files are only copied.
+    // Same in dev and prod. Conversions are cached in .cache/images, so a rebuild only
+    // converts new or changed images (the cache key includes the options below).
+    formats: {
+      // sharp options of each format: https://sharp.pixelplumbing.com/api-output
+      webp: { quality: 80, effort: 4 },
+      avif: { quality: 50, effort: 4 },
+    },
+    // Images converted at the same time
+    concurrency: 4,
   },
 
   fonts: {

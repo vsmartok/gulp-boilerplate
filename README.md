@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts. Requires Node.js 22+.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -142,6 +142,34 @@ Accepted: `.ttf`, `.otf`, `.woff`, `.woff2`. The output is always **`.woff2`**, 
 - **Errors:** an unreadable font or two sources producing the same `.woff2` (e.g. `x.ttf` and `x.woff2`) is logged in dev and fails the prod build.
 - Fonts are not bundled in the repo: add your own and check their license.
 
+## Images
+
+Two folders, each keeps its structure in `dist`:
+
+| Source                   | Output                      | What it is                                             |
+| ------------------------ | --------------------------- | ------------------------------------------------------ |
+| `src/img/`               | `dist/img/`                 | design images (backgrounds, logos, icons)              |
+| `src/uploads/images/`    | `dist/uploads/images/`      | content images (what a CMS user would upload)          |
+
+- **Originals are copied untouched** (`.jpg`, `.png`, `.svg`, `.gif`, `.ico`, ... anything). They are the fallback, nothing is re-compressed.
+- **WebP and AVIF** are generated next to every `.jpg` / `.jpeg` / `.png` (`hero.jpg` -> `hero.webp`, `hero.avif`), with the EXIF orientation applied.
+  Quality and effort are set in `images.formats` in `gulp/config.js`. The build prints the size of each new conversion.
+  Photos usually shrink a lot (AVIF ~50%, WebP ~25-30% smaller than JPEG); very noisy or already compressed images may not, so check the log.
+- **Same in dev and prod.** Conversions are cached in `.cache/images` (not tracked by git, safe to delete; the key is the file content plus the options),
+  so a rebuild only converts new or changed images.
+- **Markup** is written by hand, the fallback goes last:
+  ```html
+  <picture>
+    <source srcset="img/hero.avif" type="image/avif">
+    <source srcset="img/hero.webp" type="image/webp">
+    <img src="img/hero.jpg" alt="..." width="1200" height="600">
+  </picture>
+  ```
+  Content images: `uploads/images/...`. In SCSS: `url('#{$img-path}bg.jpg')` or `image-set()` with the `.avif`/`.webp` files.
+- **Live updates:** adding or changing an image in dev converts it and reloads the page. A deleted image stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
+- **Errors:** an unreadable image or two sources producing the same file (e.g. `hero.jpg` + `hero.png`, both give `hero.webp`) is logged in dev and fails the prod build.
+- The dev server sends `.avif` as `image/avif` (BrowserSync does not know the type, `gulp/config.js` adds it).
+
 ## Structure
 
 ```
@@ -152,7 +180,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
-gulp/tasks/          clean, html, css, js, fonts, validate, lint-css, lint-js, serve (BrowserSync + watch)
+gulp/tasks/          clean, html, css, js, fonts, images, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
@@ -161,7 +189,9 @@ src/html/data/       JSON files, each becomes a template global
 src/css/             SCSS sources (style.scss is the entry point)
 src/js/              JS sources (main.js is the entry point, modules/ for the rest)
 src/fonts/           font files (.ttf/.otf/.woff/.woff2), built to dist/fonts as .woff2
-src/img              added in a later stage
+src/img/             design images, copied + WebP/AVIF to dist/img
+src/uploads/images/  content images, copied + WebP/AVIF to dist/uploads/images
+.cache/              image conversion cache (not tracked by git)
 dist/                build output (not tracked by git)
 ```
 
