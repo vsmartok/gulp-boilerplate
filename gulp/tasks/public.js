@@ -1,15 +1,16 @@
 import path from 'node:path';
-import { copyFile, glob, mkdir, readdir } from 'node:fs/promises';
+import { glob } from 'node:fs/promises';
 import { config } from '../config.js';
 import { paths } from '../paths.js';
+import { copyFiles, listFiles } from '../utils/copy-files.js';
 import { server } from '../utils/server.js';
 
 const { isProd } = config;
 
 // Output paths (relative to dist, with "/") that other tasks own, so a file in src/public
-// must not land there: the built assets and the content images
+// must not land there: the built assets and the content images and videos
 function reservedFolders() {
-  const folders = [paths.assets, ...paths.images.map((dir) => dir.dest)];
+  const folders = [paths.assets, ...paths.images.map((dir) => dir.dest), paths.videos.dest];
   return folders.map((folder) => path.relative(paths.dist, folder).split(path.sep).join('/'));
 }
 
@@ -23,24 +24,9 @@ async function pageOutputs() {
   return outputs;
 }
 
-// Lists the files of src/public (dotfiles included), minus config.public.exclude
-async function collect() {
-  let entries;
-  try {
-    entries = await readdir(paths.public.src, { recursive: true, withFileTypes: true });
-  } catch (err) {
-    if (err.code === 'ENOENT') return [];
-    throw err;
-  }
-
-  return entries
-    .filter((entry) => entry.isFile() && !config.public.exclude.includes(entry.name))
-    .map((entry) => path.relative(paths.public.src, path.join(entry.parentPath, entry.name)))
-    .sort();
-}
-
 async function build() {
-  const files = await collect();
+  // src/public with dotfiles, minus config.public.exclude
+  const files = await listFiles(paths.public.src, config.public.exclude);
   const reserved = reservedFolders();
   const pages = await pageOutputs();
 
@@ -56,11 +42,7 @@ async function build() {
     }
   }
 
-  for (const rel of files) {
-    const target = path.join(paths.public.dest, rel);
-    await mkdir(path.dirname(target), { recursive: true });
-    await copyFile(path.join(paths.public.src, rel), target);
-  }
+  await copyFiles(files, paths.public.src, paths.public.dest);
 
   if (files.length > 0) console.log(`[public] ${files.length} file(s) copied to the site root`);
 }
