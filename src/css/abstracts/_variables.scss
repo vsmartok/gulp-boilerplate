@@ -3,6 +3,9 @@
 // Where the built fonts are, relative to the compiled CSS (dist/css -> dist/fonts)
 $font-path: '../fonts/';
 
+// Where the built design images are, relative to the compiled CSS (dist/css -> dist/img)
+$img-path: '../img/';
+
 // unicode-range values of the Google Fonts subsets, for fonts split by alphabet
 // (files like manrope-variable-cyrillic.woff2). Used as the $unicode-range of font-face().
 $google-subsets: (

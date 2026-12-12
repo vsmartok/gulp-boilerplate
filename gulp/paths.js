@@ -31,6 +31,20 @@ export const paths = {
     dest: `${distDir}/css`,
   },
 
+  // Image folders: design images (img) and content images (uploads).
+  // Each one keeps its structure in dist: src/img -> dist/img, src/uploads/images -> dist/uploads/images
+  images: [
+    { name: 'img', src: `${srcDir}/img`, dest: `${distDir}/img` },
+    { name: 'uploads', src: `${srcDir}/uploads/images`, dest: `${distDir}/uploads/images` },
+  ],
+  // Watched in dev mode
+  imagesWatch: [`${srcDir}/img/**/*`, `${srcDir}/uploads/images/**/*`],
+
+  // Build cache (not tracked by git): converted images are reused between builds
+  cache: {
+    images: '.cache/images',
+  },
+
   fonts: {
     root: `${srcDir}/fonts`,
     // Source formats: .woff2 is copied, the rest is converted to .woff2
