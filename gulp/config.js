@@ -114,6 +114,12 @@ export const config = {
     concurrency: 4,
   },
 
+  public: {
+    // Everything in src/public is copied untouched to the site root, dotfiles included
+    // (.htaccess, .well-known/...). Files with these names are skipped.
+    exclude: ['.gitkeep', '.DS_Store', 'Thumbs.db'],
+  },
+
   sprite: {
     // Every .svg in src/icons becomes a <symbol> of dist/assets/sprite.svg, the id is the file
     // name (sub-folders are joined with "-": ui/arrow.svg -> "ui-arrow"). Use it as

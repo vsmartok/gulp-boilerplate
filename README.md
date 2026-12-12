@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images, 6 SVG sprite. Requires Node.js 22+.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts, 5 Images, 6 SVG sprite, 7 Public files. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -189,11 +189,32 @@ Put one icon per file in `src/icons` (sub-folders are allowed). The build makes 
 - **Errors:** an invalid or duplicate id, a broken SVG, or a file without a `viewBox` and `width`/`height` is logged in dev and fails the prod build.
 - Icons are not bundled in the repo: add your own.
 
+## Public files
+
+Everything in `src/public` is copied **untouched** to the site root, keeping the folder structure:
+
+| Source                              | Output                       |
+| ----------------------------------- | ---------------------------- |
+| `src/public/favicon.ico`            | `dist/favicon.ico`           |
+| `src/public/robots.txt`             | `dist/robots.txt`            |
+| `src/public/site.webmanifest`       | `dist/site.webmanifest`      |
+| `src/public/data/config.json`       | `dist/data/config.json`      |
+| `src/public/.well-known/security.txt` | `dist/.well-known/security.txt` |
+
+- Any file type goes: favicons, `robots.txt`, `manifest`, JSON, PDFs, `.htaccess`. Dotfiles and dot-folders are copied too.
+  `.gitkeep`, `.DS_Store` and `Thumbs.db` are skipped (`public.exclude` in `gulp/config.js`).
+- Nothing is processed, renamed or minified. To link a file from the pages, add the tag to `base.njk`, e.g. `<link rel="icon" href="favicon.ico">`.
+- **Same in dev and prod.** In dev adding or changing a file copies it and reloads the page. A deleted file stays in `dist` until the next `npm run dev` (it starts with a clean `dist`).
+- **Collisions fail the prod build** (logged in dev): a file must not have the same output as a page (`src/public/index.html` vs `pages/index.njk`)
+  or sit inside `assets/` or `uploads/images/`, which the build owns. `uploads/` itself is free for other files.
+- `npx gulp public` runs only this task.
+
 ## Output layout
 
 ```
 dist/
   index.html, about.html, ...      pages (src/html/pages)
+  favicon.ico, robots.txt, ...     public files (src/public), with their folders
   assets/
     css/   js/   fonts/   img/     built styles, scripts, fonts, design images
     sprite.svg                     SVG icons
@@ -212,7 +233,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
-gulp/tasks/          clean, html, css, js, fonts, images, sprite, validate, lint-css, lint-js, serve (BrowserSync + watch)
+gulp/tasks/          clean, html, css, js, fonts, images, sprite, public, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
@@ -222,6 +243,7 @@ src/css/             SCSS sources (style.scss is the entry point)
 src/js/              JS sources (main.js is the entry point, modules/ for the rest)
 src/fonts/           font files (.ttf/.otf/.woff/.woff2), built to dist/assets/fonts as .woff2
 src/icons/           SVG icons, built to dist/assets/sprite.svg
+src/public/          copied untouched to the site root (favicon, robots.txt, manifest, JSON...)
 src/img/             design images, copied + WebP/AVIF to dist/assets/img
 src/uploads/images/  content images, copied + WebP/AVIF to dist/uploads/images
 .cache/              image conversion cache (not tracked by git)
