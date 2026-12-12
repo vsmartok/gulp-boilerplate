@@ -30,4 +30,13 @@ export const paths = {
     watch: `${srcDir}/css/**/*.scss`,
     dest: `${distDir}/css`,
   },
+
+  js: {
+    // Entry points: every top-level *.js (main.js -> js/main.js). Modules live in sub-folders
+    // and are bundled through import.
+    entries: `${srcDir}/js/*.js`,
+    // Watched in dev mode and linted (modules included)
+    watch: `${srcDir}/js/**/*.js`,
+    dest: `${distDir}/js`,
+  },
 };

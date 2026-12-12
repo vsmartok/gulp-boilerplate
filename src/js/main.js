@@ -1,0 +1,9 @@
+// Entry point: bundled into dist/js/main.js (dev) or main.min.js (prod).
+// Every top-level *.js in src/js is a separate entry; put modules in sub-folders and import them.
+import { markJsEnabled } from './modules/js-enabled.js';
+
+markJsEnabled();
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize page modules here
+});
