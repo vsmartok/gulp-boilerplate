@@ -1,4 +1,25 @@
-// <header class="header"> is full width (the border), .header__inner is a .container inside it
+@use '../abstracts' as *;
+
+// <header class="header"> is full width (the border), .header__inner is a .container inside it.
+//   <header class="header">
+//     <div class="container header__inner">
+//       <a class="header__logo">...</a>
+//       <button class="hamburger header__toggle" data-menu-toggle="header-panel" aria-controls="header-panel" ...>
+//       <div class="header__panel" id="header-panel">      the backdrop
+//         <nav class="header__menu" aria-label="Main">     the slide-in panel
+//           <ul class="menu">...</ul>
+// By default (desktop, and any screen when scripts are off) the panel and the menu are plain
+// blocks and the toggle is hidden. Below this breakpoint, when scripts run (@media (scripting:
+// enabled), js/modules/menu.js), the panel becomes a fixed backdrop and the menu slides in from
+// the right. Do not give .header a transform, filter, backdrop-filter, will-change or contain:
+// they would make the fixed panel stick to the header instead of the screen. For a frosted
+// sticky header put the background and the backdrop-filter on a ::before of .header
+// (position: absolute; inset: 0; z-index: -1; content: '') instead: the panel is not inside it.
+// Tuning, read with a fallback: --header-panel-backdrop  --header-panel-duration
+//   --header-menu-width
+$menu-breakpoint: 'md';
+$panel-duration: var(--header-panel-duration, calc(var(--transition-duration) * 2));
+
 .header {
   border-bottom: 1px solid var(--color-border);
 
@@ -18,13 +39,57 @@
     text-decoration: none;
   }
 
-  &__nav {
-    display: flex;
-    gap: var(--gutter);
+  // .header__toggle.hamburger: wins over .hamburger (which is declared later) whatever the order
+  &__toggle.hamburger {
+    display: none;
+  }
 
-    a[aria-current='page'] {
-      font-weight: 700;
-      text-decoration: none;
+  @media (scripting: enabled) {
+    @include mq-down($menu-breakpoint) {
+      &__toggle.hamburger {
+        position: relative;
+        z-index: 2; // above the panel, so the button (a cross when open) stays clickable
+        display: inline-flex;
+      }
+
+      &__panel {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background-color: var(--header-panel-backdrop, rgb(0 0 0 / 50%));
+        visibility: hidden; // not just off screen: the links are not focusable while closed
+        opacity: 0;
+        transition:
+          opacity $panel-duration ease,
+          visibility 0s linear $panel-duration; // hidden only after the fade out
+
+        &[data-open] {
+          visibility: visible;
+          opacity: 1;
+          transition-delay: 0s;
+        }
+      }
+
+      &__menu {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: var(--header-menu-width, min(20rem, 85vw));
+
+        // Room for the toggle in the top corner: the header padding twice and its size
+        padding: calc(var(--gutter) * 2 + var(--hamburger-size, 2.75rem)) var(--gutter)
+          var(--gutter);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        color: var(--color-text);
+        background-color: var(--color-bg);
+        transform: translateX(100%);
+        transition: transform $panel-duration ease;
+      }
+
+      &__panel[data-open] &__menu {
+        transform: none;
+      }
     }
   }
 }

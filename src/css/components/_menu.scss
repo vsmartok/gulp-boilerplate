@@ -1,0 +1,37 @@
+@use '../abstracts' as *;
+
+// A list of links, on its own: it knows nothing about the header or the mobile panel.
+// Vertical by default, in a row from md.
+//   <ul class="menu">
+//     <li class="menu__item"><a class="menu__link" href="..." aria-current="page">Home</a></li>
+//   </ul>
+// Tuning, read with a fallback (set them on .menu or on any ancestor):
+//   --menu-gap  --menu-link-color  --menu-link-hover-color
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--menu-gap, var(--space-1));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  @include mq-up('md') {
+    flex-direction: row;
+    gap: var(--menu-gap, var(--space-4));
+  }
+
+  &__link {
+    display: block;
+    padding-block: var(--space-2);
+    color: var(--menu-link-color, inherit);
+    text-decoration: none;
+
+    &[aria-current='page'] {
+      font-weight: 700;
+    }
+
+    @include hover {
+      color: var(--menu-link-hover-color, var(--color-accent));
+    }
+  }
+}
