@@ -72,9 +72,16 @@ export const config = {
     globals: {
       isProd,
       isDev,
-      // Stylesheet extension: <link href="assets/css/style{{ cssExt }}">
+      // Prefix of every link to something in the site root: {{ root }}assets/css/style.css,
+      // {{ root }}uploads/images/a.webp, {{ root }}about.html. It ends with "/" (or is empty).
+      //   "/"  (default) absolute paths: /assets/css/style.css. Needs the site at the domain root.
+      //   "../" etc.     relative paths, for sites opened from disk or deployed in a sub-folder.
+      // This is the site-wide default; a single page can override it at the top of its template:
+      //   {% set root = "../../" %}
+      root: '/',
+      // Stylesheet extension: <link href="{{ root }}assets/css/style{{ cssExt }}">
       cssExt: isProd ? '.min.css' : '.css',
-      // Script extension: <script src="assets/js/main{{ jsExt }}" defer>
+      // Script extension: <script src="{{ root }}assets/js/main{{ jsExt }}" defer>
       jsExt: isProd ? '.min.js' : '.js',
       // Fonts to preload (see fonts.preload below); rendered as <link rel="preload"> in <head>
       fontPreload,

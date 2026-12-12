@@ -49,13 +49,8 @@ function renderNunjucks() {
 
       const templateName = path.relative(rootDir, file.path).split(path.sep).join('/');
 
-      // Path from the page to the site root, so assets and links work at any depth:
-      // index.njk -> "", blog/post.njk -> "../", blog/2025/post.njk -> "../../"
-      // (file.relative is relative to src/html/pages, the base given to gulp.src)
-      const root = '../'.repeat(file.relative.split(path.sep).length - 1);
-
       try {
-        file.contents = Buffer.from(env.render(templateName, { root }), 'utf8');
+        file.contents = Buffer.from(env.render(templateName), 'utf8');
         file.extname = '.html';
         callback(null, file);
       } catch (err) {

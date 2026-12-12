@@ -45,7 +45,7 @@ Nunjucks is rendered directly (no Gulp plugin). Every file in `src/html/pages/` 
   Prettier also rejects mismatched or stray closing tags, which fails the build. Options: `html.format` in `gulp/config.js`
   (`html.format.enabled: true` formats in dev too). Line numbers in a Prettier error refer to the rendered HTML, not the `.njk` source.
 - **Minification:** `html.minify` in `gulp/config.js` (off by default; when on, it replaces formatting).
-- **Links and sub-folders:** every page gets `root`, the relative path to the site root: use `{{ root }}assets/...` (see [Links and sub-folders](#links-and-sub-folders)).
+- **Links:** write `{{ root }}assets/...` (no slash after it). `root` is `"/"` by default and can be changed site-wide or per page (see [Links and sub-folders](#links-and-sub-folders)).
 
 ### Validation
 
@@ -61,25 +61,35 @@ Line numbers in the report refer to the built file in `dist/`, not to the `.njk`
 
 ### Links and sub-folders
 
-Pages can live in sub-folders of `src/html/pages` (`pages/blog/post.njk` -> `dist/blog/post.html`). Relative links are resolved by the browser from the page's own folder,
-so `assets/css/style.css` would be looked up in `/blog/assets/...` and fail. To avoid that, every page is rendered with **`root`**: the relative path from the page to the site root.
-
-| Page                       | `{{ root }}` | `{{ root }}assets/css/style.css` becomes |
-| -------------------------- | ------------ | ---------------------------------------- |
-| `pages/index.njk`          | (empty)      | `assets/css/style.css`                   |
-| `pages/blog/post.njk`      | `../`        | `../assets/css/style.css`                |
-| `pages/blog/2025/post.njk` | `../../`     | `../../assets/css/style.css`             |
-
-Put `{{ root }}` in front of every link to something in the site root: assets, `uploads/...`, public files and other pages:
+Put **`{{ root }}`** in front of every link to something in the site root: assets, `uploads/...`, public files and other pages.
+Write it **without a slash** after it, the value already ends with one (or is empty):
 
 ```html
 <link rel="stylesheet" href="{{ root }}assets/css/style{{ cssExt }}">
 <a href="{{ root }}about.html">About</a>
-<img src="{{ root }}assets/img/logo.png" alt="">
+<img src="{{ root }}uploads/images/some-image.webp" alt="">
 ```
 
-`base.njk` and the header already do it; the menu in `site.json` keeps plain `"href": "about.html"` and the header adds `{{ root }}`.
-The paths stay relative, so the built pages work when opened from disk, from any folder of a domain, and when handed over to a CMS.
+`root` is an ordinary variable, **`"/"` by default**, so the links are absolute (`/assets/css/style.css`) and work from any page, in a sub-folder too
+(`pages/blog/post.njk` -> `dist/blog/post.html`). That needs the site to be served from the root of a domain.
+If the pages must open from disk, or the site lives in a sub-folder of a domain, use relative paths. Relative links are resolved from the page's own folder,
+so a page in `blog/` needs `../` and a page in `blog/2025/` needs `../../`; set it where it fits:
+
+- **For the whole site**, in `gulp/config.js`: `html.globals.root` (for example `'../'`).
+- **For one page**, at the top of its template, which overrides the global value:
+  ```njk
+  {% extends "layouts/base.njk" %}
+  {% set root = "../../" %}
+  ```
+
+| `root`   | Page                | `{{ root }}assets/css/style.css` becomes |
+| -------- | ------------------- | ---------------------------------------- |
+| `"/"`    | any                 | `/assets/css/style.css`                  |
+| `""`     | `index.html`        | `assets/css/style.css`                   |
+| `"../"`  | `blog/post.html`    | `../assets/css/style.css`                |
+| `"../../"` | `blog/2025/post.html` | `../../assets/css/style.css`         |
+
+`base.njk` and the header already use it; the menu in `site.json` keeps plain `"href": "about.html"` and the header adds `{{ root }}`.
 `root` is a reserved name (a `data/root.json` fails the build). Links inside the CSS are not affected: they are resolved from the CSS file.
 
 ## CSS
@@ -260,7 +270,7 @@ dist/
   uploads/videos/                  content videos, copied as they are
 ```
 
-Every page is rendered with `root`, the relative path from the page to the site root, so links and assets work at any depth (see [Links and sub-folders](#links-and-sub-folders)).
+Links in the templates start with `{{ root }}` (`"/"` by default, see [Links and sub-folders](#links-and-sub-folders)).
 
 ## Structure
 
