@@ -1,0 +1,21 @@
+@use '../abstracts' as *;
+
+// Fonts: put .ttf / .otf / .woff / .woff2 files in src/fonts (they are built to .woff2),
+// then declare every weight and style you use. The first argument is the font-family name,
+// the second is the path inside dist/fonts without the extension:
+// @include font-face('Inter', 'inter/Inter-Regular');
+// @include font-face('Inter', 'inter/Inter-Bold', $weight: 700);
+// Fonts split by alphabet (Google Fonts / Fontsource: one file per subset) get a
+// $unicode-range, so the browser downloads only the files the page needs.
+// Variable fonts take a weight range as the third argument:
+// @each $subset, $range in $google-subsets {
+//   @include font-face(
+//     'Manrope',
+//     'manrope/manrope-variable-#{$subset}',
+//     400 800,
+//     normal,
+//     $unicode-range: $range
+//   );
+// }
+// Preload the fonts used above the fold in gulp/config.js (fonts.preload), then set
+// $font-family-base in abstracts/_variables.scss to start using the family.

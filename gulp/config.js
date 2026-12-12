@@ -4,6 +4,9 @@
 export const isProd = process.env.NODE_ENV === 'production';
 export const isDev = !isProd;
 
+// Shared by the template globals and config.fonts.preload below (edit it in config.fonts)
+const fontPreload = [];
+
 export const config = {
   isProd,
   isDev,
@@ -66,6 +69,8 @@ export const config = {
       cssExt: isProd ? '.min.css' : '.css',
       // Script extension: <script src="js/main{{ jsExt }}" defer>
       jsExt: isProd ? '.min.js' : '.js',
+      // Fonts to preload (see fonts.preload below); rendered as <link rel="preload"> in <head>
+      fontPreload,
     },
   },
 
@@ -85,6 +90,39 @@ export const config = {
       loadPaths: ['node_modules'],
     },
     // Target browsers for Autoprefixer: see "browserslist" in package.json
+  },
+
+  fonts: {
+    // Fonts from src/fonts are always built to .woff2 in dist/fonts (sub-folders are kept).
+    // Fonts to <link rel="preload"> on every page: paths relative to dist/fonts, .woff2 names.
+    // Preload only the 1-2 fonts used above the fold, e.g. ['inter/Inter-Regular.woff2'].
+    // A name that is not built fails the build (prod) or is logged (dev).
+    preload: fontPreload,
+    // Keep only the listed characters (smaller files) of the fonts you ship complete, e.g. your
+    // own .ttf. Applies to every font, woff2 included; with enabled: false, .woff2 files are
+    // copied untouched and other formats are only converted.
+    // Off by default: fonts already split by alphabet (Google Fonts / Fontsource files such as
+    // manrope-variable-cyrillic-ext.woff2) must stay as they are, or characters would be cut.
+    // When it is on, list such fonts in `exclude` (see below).
+    subset: {
+      enabled: false,
+      // Source paths (relative to src/fonts) that start with one of these are never subset,
+      // e.g. ['manrope/', 'unbounded/'] for fonts that are already split by alphabet
+      exclude: [],
+      // Unicode ranges to keep, as [from, to] code points
+      ranges: [
+        [0x20, 0x7e], // Basic Latin
+        [0xa0, 0x17f], // Latin-1 Supplement + Latin Extended-A
+        [0x400, 0x4ff], // Cyrillic (incl. Ukrainian)
+        [0x2000, 0x206f], // General punctuation (dashes, quotes, ellipsis)
+        [0x20a0, 0x20cf], // Currency symbols
+        [0x2116, 0x2116], // №
+        [0x2122, 0x2122], // ™
+        [0x2212, 0x2212], // −
+      ],
+    },
+    // Name table entries kept by the subsetter: copyright (0), license (13) and license URL (14)
+    preserveNameIds: [0, 13, 14],
   },
 
   js: {
