@@ -1,0 +1,70 @@
+# Checks the sources and builds the site on every push to main and on every pull request.
+# A green run means the markup passed all linters and validation; the ready-to-hand-over
+# `dist/` folder is attached to the run as the "dist" artifact (Actions -> the run -> Artifacts).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run that is still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Installs exactly what package-lock.json says (fails if it is out of sync with package.json)
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint SCSS (Stylelint)
+        run: npm run lint:css
+
+      - name: Lint JS (ESLint)
+        run: npm run lint:js
+
+      - name: Check JS formatting (Prettier)
+        run: npm run format:check
+
+      # Converted WebP/AVIF images are reused between runs, so only new or changed images are encoded
+      - name: Restore the image cache
+        uses: actions/cache@v6
+        with:
+          path: .cache/images
+          key: images-${{ hashFiles('src/img/**', 'src/uploads/images/**', 'gulp/config.js') }}
+          restore-keys: images-
+
+      # Production build: lints again, builds, formats the HTML and validates it (html-validate).
+      # Any error fails the run, and then there is no artifact.
+      - name: Build
+        run: npm run build
+
+      # include-hidden-files: files like .htaccess and .well-known/ from src/public are part of dist
+      - name: Upload the built site
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

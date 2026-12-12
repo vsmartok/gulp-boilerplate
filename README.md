@@ -272,9 +272,27 @@ dist/
 
 Links in the templates start with `{{ root }}` (`"/"` by default, see [Links and sub-folders](#links-and-sub-folders)).
 
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml` checks the project and builds the site on every push to `main` and on every pull request. It comes with the template,
+so a new project made from it gets the same checks with no setup: clone, point `origin` at your new GitHub repository, write the markup, push.
+
+What a run does: `npm ci`, then `lint:css` (Stylelint), `lint:js` (ESLint), `format:check` (Prettier), and `npm run build` (the production build:
+lint again, HTML formatting and html-validate). Any error fails the run (red cross next to the commit).
+
+**The result is the `dist` artifact**: open the run in the repository's **Actions** tab and download `dist` from *Artifacts*. That is the checked, ready-to-hand-over build
+for that commit (kept 30 days, `retention-days` in the workflow). A failed run has no artifact, so a broken build is never handed over by mistake.
+
+- Node.js 24 on the runner; `npm ci` needs `package-lock.json` to be committed and in sync with `package.json`.
+- Converted WebP/AVIF images are cached between runs (`.cache/images`), so only new or changed images are encoded.
+- Dotfiles from `src/public` (`.htaccess`, `.well-known/`) are included in the artifact (`include-hidden-files`).
+- To run on other branches too, add them to `on.push.branches` (or drop the filter). Deploying is not part of the workflow.
+- Push the workflow with an account or token that may change `.github/workflows` (a repository deploy key may be refused).
+
 ## Structure
 
 ```
+.github/workflows/   ci.yml (checks + build + dist artifact)
 gulpfile.js          entry point: composes tasks into dev / build
 gulp/config.js       settings (mode, BrowserSync, html, css)
 gulp/paths.js        all project paths
