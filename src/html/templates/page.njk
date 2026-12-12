@@ -1,0 +1,30 @@
+{#
+  Starting point for a new page. This folder is NOT built: copy the file to src/html/pages/
+  (e.g. pages/contacts.njk or pages/blog/post.njk -> dist/blog/post.html), then edit it.
+  Delete the comments you do not need.
+#}
+{% extends "layouts/base.njk" %}
+
+{# Id of the menu item to highlight: the "id" of an entry in "nav" of data/site.json.
+   To add the page to the menu, add the entry there. Remove this line if the page is not in the menu. #}
+{% set page = "page-id" %}
+
+{# Optional. A class on <body>: {% set bodyClass = "page-contacts" %} #}
+
+{# Optional. Prefix of the links to the site root, "/" by default (see "Links and sub-folders" in the README).
+   Relative links for this page only: {% set root = "../" %} #}
+
+{# <title> and <meta name="description">; the defaults come from data/site.json #}
+{% block title %}Page title - {{ site.name }}{% endblock %}
+{% block description %}Short description of the page{% endblock %}
+
+{# Extra tags for <head>: a page stylesheet, Open Graph tags... #}
+{% block head %}{% endblock %}
+
+{# The page itself. Links to the site root start with {{ root }}, e.g. {{ root }}about.html #}
+{% block content %}
+<h1>Page title</h1>
+{% endblock %}
+
+{# Scripts at the end of <body>, after the footer #}
+{% block scripts %}{% endblock %}

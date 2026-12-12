@@ -46,6 +46,23 @@ Nunjucks is rendered directly (no Gulp plugin). Every file in `src/html/pages/` 
   (`html.format.enabled: true` formats in dev too). Line numbers in a Prettier error refer to the rendered HTML, not the `.njk` source.
 - **Minification:** `html.minify` in `gulp/config.js` (off by default; when on, it replaces formatting).
 - **Links:** write `{{ root }}assets/...` (no slash after it). `root` is `"/"` by default and can be changed site-wide or per page (see [Links and sub-folders](#links-and-sub-folders)).
+- **New page:** see [Adding a page](#adding-a-page).
+
+### Adding a page
+
+`src/html/templates/page.njk` is a ready skeleton with comments. That folder is **not built** (only `src/html/pages/` is), so it never ends up on the site.
+
+1. Copy it to `src/html/pages/`, with the name of the page: `contacts.njk` -> `dist/contacts.html`. A sub-folder works too: `blog/post.njk` -> `dist/blog/post.html`.
+2. Edit the copy: the `page` id, the `title` and `description` blocks, and the `content` block with the markup.
+3. To show the page in the menu, add an entry to `nav` in `src/html/data/site.json` and use the same value in `{% set page = "..." %}`:
+   ```json
+   { "title": "Contacts", "href": "contacts.html", "id": "contacts" }
+   ```
+   (`href` is the path from the site root, the header adds `{{ root }}`.) The matching item gets `aria-current="page"`. Without a `page` or an unknown id nothing is highlighted.
+4. `npm run dev` rebuilds and reloads the browser when you save; the page is validated and formatted in `npm run build` like the others.
+
+What the skeleton gives you: the layout is `layouts/base.njk` with the blocks `title`, `description`, `head` (extra tags in `<head>`), `content` and `scripts` (end of `<body>`);
+optional lines for a `bodyClass` and a page-level `root` are in comments.
 
 ### Validation
 
@@ -315,6 +332,7 @@ eslint.config.js     ESLint rules
 gulp/tasks/          clean, html, css, js, fonts, images, videos, sprite, public, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
+src/html/templates/  skeleton of a new page (copy it to pages/, not built)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
 src/html/partials/   page parts ({% include "partials/header.njk" %})
 src/html/data/       JSON files, each becomes a template global
