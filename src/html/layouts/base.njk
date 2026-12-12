@@ -6,6 +6,7 @@
   <title>{% block title %}{{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   <link rel="stylesheet" href="css/style{{ cssExt }}">
+  <script src="js/main{{ jsExt }}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body{% if bodyClass %} class="{{ bodyClass }}"{% endif %}>

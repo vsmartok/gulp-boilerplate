@@ -64,6 +64,8 @@ export const config = {
       isDev,
       // Stylesheet extension: <link href="css/style{{ cssExt }}">
       cssExt: isProd ? '.min.css' : '.css',
+      // Script extension: <script src="js/main{{ jsExt }}" defer>
+      jsExt: isProd ? '.min.js' : '.js',
     },
   },
 
@@ -83,5 +85,22 @@ export const config = {
       loadPaths: ['node_modules'],
     },
     // Target browsers for Autoprefixer: see "browserslist" in package.json
+  },
+
+  js: {
+    // Prod output is minified only and named *.min.js; dev output is readable *.js
+    minify: isProd,
+    // Dev: linked sourcemaps (*.js.map) so DevTools show the original sources
+    sourcemaps: isDev,
+    // ESLint on src/js (rules: eslint.config.js).
+    // Prod: errors fail the build. Dev (if enabled): errors are only logged.
+    lint: {
+      enabled: isProd,
+    },
+    // Dev: reload the page after a rebuild (JS cannot be injected like CSS)
+    reload: true,
+    // Plain <script defer> bundle (no type="module"). Syntax is lowered to the
+    // "browserslist" targets from package.json, the same list Autoprefixer uses.
+    format: 'iife',
   },
 };

@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "cross-env NODE_ENV=development gulp dev",
@@ -13,7 +13,11 @@
     "clean": "gulp clean",
     "lint:html": "html-validate \"dist/**/*.html\"",
     "lint:css": "stylelint \"src/css/**/*.scss\"",
-    "lint:css:fix": "stylelint \"src/css/**/*.scss\" --fix"
+    "lint:css:fix": "stylelint \"src/css/**/*.scss\" --fix",
+    "lint:js": "eslint src/js",
+    "lint:js:fix": "eslint src/js --fix",
+    "format": "prettier --write \"src/js/**/*.js\"",
+    "format:check": "prettier --check \"src/js/**/*.js\""
   },
   "browserslist": [
     "> 0.5%",
@@ -21,10 +25,16 @@
     "not dead"
   ],
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "autoprefixer": "^10.7.1",
     "browser-sync": "^3.0.4",
+    "browserslist": "^4.29.6",
+    "browserslist-to-esbuild": "^2.1.1",
     "cross-env": "^10.1.0",
     "cssnano": "^10.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "gulp": "^5.0.1",
     "gulp-html-minifier-terser": "^8.0.0",
     "gulp-postcss": "^10.0.0",

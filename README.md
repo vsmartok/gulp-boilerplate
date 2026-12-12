@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + BrowserSync. Stages done: 1 HTML, 2 CSS.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -28,6 +28,10 @@ Without Docker the same commands apply: `npm install`, `npm run dev`, `npm run b
 | `npm run lint:html`    | -             | validates the existing `dist/**/*.html` (html-validate)                         |
 | `npm run lint:css`     | -             | lints `src/css/**/*.scss` (Stylelint)                                           |
 | `npm run lint:css:fix` | -             | same, and auto-fixes what it can                                                |
+| `npm run lint:js`      | -             | lints `src/js` (ESLint)                                                         |
+| `npm run lint:js:fix`  | -             | same, and auto-fixes what it can                                                |
+| `npm run format`       | -             | formats `src/js/**/*.js` with Prettier                                          |
+| `npm run format:check` | -             | checks the formatting without changing files (handy for CI)                     |
 
 Templates have access to `isProd` / `isDev`, e.g. `{% if isProd %}...{% endif %}`.
 
@@ -76,6 +80,26 @@ SCSS (Dart Sass) -> Autoprefixer -> (prod) cssnano.
 Starter structure (simple 7-1 style): `abstracts/` (variables, mixins), `base/` (reset, typography), `layout/` (header, main, footer), `components/` (button example).
 In a partial: `@use '../abstracts' as *;` gives access to the variables and mixins (`respond('md')`, `container`).
 
+## JS
+
+[esbuild](https://esbuild.github.io) bundles ES modules (and npm packages you `import`) into plain scripts.
+
+| Mode | Output             | Details                                                                  |
+| ---- | ------------------ | ------------------------------------------------------------------------ |
+| dev  | `js/main.js`       | readable, with sourcemap (`main.js.map`) so DevTools show the sources    |
+| prod | `js/main.min.js`   | minified only, no sourcemap                                              |
+
+- **Entry points:** every top-level `src/js/*.js` is bundled into its own file (`main.js` -> `main.js`). Put modules in sub-folders (`src/js/modules/`) and `import` them.
+- **Format:** IIFE, so a normal `<script src="js/main{{ jsExt }}" defer>` works everywhere (no `type="module"`). `jsExt` is `.js` in dev and `.min.js` in prod.
+- **Browsers:** syntax is lowered to the `browserslist` targets in `package.json`, the same list Autoprefixer uses. Polyfills are not added: import them yourself if you need them.
+- **Live updates:** JS cannot be injected into a running page, so in dev the page is reloaded after a rebuild (`js.reload` in `gulp/config.js`).
+- **Errors:** an esbuild error in dev is logged and watch keeps running; in prod it fails the build.
+- **Linting:** [ESLint](https://eslint.org) (`eslint.config.js`, `eslint:recommended`, browser globals) covers `src/js`.
+  In prod, lint errors fail the build before anything is compiled. In dev linting is off by default (`js.lint.enabled` in `gulp/config.js`).
+  `npx gulp lintJs` runs it through Gulp.
+- **Formatting:** [Prettier](https://prettier.io) is configured in `.prettierrc.json` and applies to `src/js` through `npm run format`. It is not part of the build.
+  The HTML formatting in prod uses its own options from `gulp/config.js` and ignores `.prettierrc.json`.
+
 ## Structure
 
 ```
@@ -84,13 +108,16 @@ gulp/config.js       settings (mode, BrowserSync, html, css)
 gulp/paths.js        all project paths
 .htmlvalidate.json   html-validate rules
 .stylelintrc.json    Stylelint rules
-gulp/tasks/          clean, html, css, validate, lint-css, serve (BrowserSync + watch)
+eslint.config.js     ESLint rules
+.prettierrc.json     Prettier options for src/js
+gulp/tasks/          clean, html, css, js, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
 src/html/partials/   page parts ({% include "partials/header.njk" %})
 src/html/data/       JSON files, each becomes a template global
 src/css/             SCSS sources (style.scss is the entry point)
+src/js/              JS sources (main.js is the entry point, modules/ for the rest)
 src/img              added in a later stage
 dist/                build output (not tracked by git)
 ```
