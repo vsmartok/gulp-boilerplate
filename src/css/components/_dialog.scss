@@ -1,0 +1,72 @@
+// A modal window on the native <dialog>; the markup and the behavior are in js/modules/dialog.js.
+// The <dialog> itself fills the screen and paints the backdrop (so a click outside the panel
+// lands on it and can be told from a click inside), the panel is the visible white box.
+// Tuning, read with a fallback (set them on .dialog or on any ancestor):
+//   --dialog-max-width  --dialog-padding  --dialog-viewport-padding  --dialog-radius
+//   --dialog-color  --dialog-bg  --dialog-backdrop-color
+// Read by the animation in JS: --dialog-duration  --dialog-offset  --dialog-easing
+// Give the title room for the close button: it sits in the top corner of the panel.
+.dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh; // the visible height on mobile, where the browser bars come and go
+  max-inline-size: none;
+  max-block-size: none;
+  padding: var(--dialog-viewport-padding, var(--space-3));
+  margin: 0;
+  overflow: hidden;
+  font: inherit;
+  background-color: var(--dialog-backdrop-color, rgb(0 0 0 / 60%));
+  border: 0;
+
+  // The backdrop is painted by the <dialog> itself, see above
+  &::backdrop {
+    background-color: transparent;
+  }
+
+  // display is set only for [open], otherwise it would show a closed dialog
+  &[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  &__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    max-inline-size: var(--dialog-max-width, 40rem);
+    max-block-size: 100%;
+    min-block-size: 0;
+    overflow: hidden;
+    color: var(--dialog-color, var(--color-text));
+    background-color: var(--dialog-bg, var(--color-bg));
+    border-radius: var(--dialog-radius, var(--radius));
+  }
+
+  // The scrolling part: the close button stays in place while a long content scrolls
+  &__body {
+    min-block-size: 0;
+    padding: var(--dialog-padding, var(--space-4));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  // <button class="button button--icon dialog__close" data-dialog-close aria-label="Close">
+  //   <span aria-hidden="true">&times;</span>
+  // </button>
+  &__close {
+    --button-bg: transparent;
+    --button-hover-bg: var(--color-bg-subtle);
+    --button-border-color: transparent;
+    --button-min-height: 2.5rem;
+    --button-font-size: 1.5rem;
+
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    z-index: 1;
+  }
+}
