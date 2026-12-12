@@ -289,6 +289,17 @@ for that commit (kept 30 days, `retention-days` in the workflow). A failed run h
 - To run on other branches too, add them to `on.push.branches` (or drop the filter). Deploying is not part of the workflow.
 - Push the workflow with an account or token that may change `.github/workflows` (a repository deploy key may be refused).
 
+## Editor settings
+
+`.editorconfig` makes every editor use the same whitespace style, the one the project files already follow: UTF-8, LF line endings, 2 spaces for indentation,
+no trailing spaces, one newline at the end of a file. VS Code needs the "EditorConfig for VS Code" extension; WebStorm/PhpStorm, Sublime, Vim and others support it
+built in or through a plugin.
+
+- Markdown keeps trailing spaces (two spaces are a line break there).
+- `src/public` and `src/uploads` are left alone (`unset`): those files are copied to `dist` byte for byte, so the editor must not trim or re-encode them.
+- Prettier (`npm run format`) reads `.editorconfig` as well; `.prettierrc.json` has the last word, so the JS formatting does not change.
+- It is only a hint to editors, nothing in the build or CI enforces it.
+
 ## Structure
 
 ```
@@ -300,6 +311,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
+.editorconfig        editor whitespace rules (UTF-8, LF, 2 spaces, final newline)
 gulp/tasks/          clean, html, css, js, fonts, images, videos, sprite, public, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
