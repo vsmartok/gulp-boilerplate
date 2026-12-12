@@ -1,10 +1,22 @@
 <header class="header">
   <div class="container header__inner">
     <a class="header__logo" href="{{ root }}index.html">{{ site.name }}</a>
-    <nav class="header__nav">
-      {% for item in site.nav %}
-      <a href="{{ root }}{{ item.href }}"{% if item.id == page %} aria-current="page"{% endif %}>{{ item.title }}</a>
-      {% endfor %}
-    </nav>
+
+    <button class="hamburger header__toggle" type="button" data-menu-toggle="header-panel"
+            aria-label="Menu" aria-expanded="false" aria-controls="header-panel">
+      <span class="hamburger__icon" aria-hidden="true"></span>
+    </button>
+
+    <div class="header__panel" id="header-panel">
+      <nav class="header__menu" aria-label="Main">
+        <ul class="menu">
+          {% for item in site.nav %}
+          <li class="menu__item">
+            <a class="menu__link" href="{{ root }}{{ item.href }}"{% if item.id == page %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </div>
   </div>
 </header>
