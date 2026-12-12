@@ -31,6 +31,15 @@ export const paths = {
     dest: `${distDir}/css`,
   },
 
+  fonts: {
+    root: `${srcDir}/fonts`,
+    // Source formats: .woff2 is copied, the rest is converted to .woff2
+    entries: `${srcDir}/fonts/**/*.{ttf,otf,woff,woff2}`,
+    // Watched in dev mode
+    watch: `${srcDir}/fonts/**/*`,
+    dest: `${distDir}/fonts`,
+  },
+
   js: {
     // Entry points: every top-level *.js (main.js -> js/main.js). Modules live in sub-folders
     // and are bundled through import.

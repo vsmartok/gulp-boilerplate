@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+  {% for font in fontPreload %}
+  <link rel="preload" href="fonts/{{ font }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}
   <link rel="stylesheet" href="css/style{{ cssExt }}">
   <script src="js/main{{ jsExt }}" defer></script>
   {% block head %}{% endblock %}

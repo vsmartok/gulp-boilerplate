@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { paths } from '../paths.js';
 import { server } from '../utils/server.js';
 import { css } from './css.js';
+import { fonts } from './fonts.js';
 import { html } from './html.js';
 import { js } from './js.js';
 import { lintCssIfEnabled } from './lint-css.js';
@@ -25,5 +26,7 @@ export function watch(done) {
   gulp.watch(paths.css.watch, config.watch, gulp.series(lintCssIfEnabled, css));
   // The js task reloads the page itself (see config.js.reload)
   gulp.watch(paths.js.watch, config.watch, gulp.series(lintJsIfEnabled, js));
+  // The fonts task reloads the page itself
+  gulp.watch(paths.fonts.watch, config.watch, fonts);
   done();
 }

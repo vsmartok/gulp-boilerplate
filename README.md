@@ -1,6 +1,6 @@
 # HTML Starterkit
 
-Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS. Requires Node.js 22+.
+Gulp + Nunjucks + SCSS + esbuild + BrowserSync. Stages done: 1 HTML, 2 CSS, 3 JS, 4 Fonts. Requires Node.js 22+.
 
 ## Running (via Docker)
 
@@ -100,6 +100,48 @@ In a partial: `@use '../abstracts' as *;` gives access to the variables and mixi
 - **Formatting:** [Prettier](https://prettier.io) is configured in `.prettierrc.json` and applies to `src/js` through `npm run format`. It is not part of the build.
   The HTML formatting in prod uses its own options from `gulp/config.js` and ignores `.prettierrc.json`.
 
+## Fonts
+
+Put font files in `src/fonts` (sub-folders are kept: `src/fonts/inter/Inter-Regular.ttf` -> `dist/fonts/inter/Inter-Regular.woff2`).
+Accepted: `.ttf`, `.otf`, `.woff`, `.woff2`. The output is always **`.woff2`**, supported by every current browser and the smallest format.
+
+1. **Build** (`fonts` task, same in dev and prod): `.ttf` / `.otf` / `.woff` are converted to `.woff2`. With subsetting off, a `.woff2` is copied untouched.
+2. **Subsetting** (`fonts.subset` in `gulp/config.js`, **off by default**): for fonts you ship complete (your own `.ttf`), set `enabled: true` to keep only the listed Unicode ranges
+   (Latin, Latin Extended-A, Cyrillic, punctuation, currency, a few symbols), which usually cuts a font to 5-10% of its size.
+   It applies to every font, `.woff2` included; characters outside the ranges disappear from the font, so add ranges if you need other scripts.
+   Fonts that are **already split by alphabet** (Google Fonts / Fontsource files like `manrope-variable-cyrillic-ext.woff2`) must not be subset again:
+   list their folders in `fonts.subset.exclude` (e.g. `['manrope/']`) or leave subsetting off. Copyright and license name entries are preserved.
+   The build prints the size before and after for each file.
+3. **Declare** each weight and style in `src/css/base/_fonts.scss` with the mixin (`font-display: swap` by default):
+   ```scss
+   @include font-face('Inter', 'inter/Inter-Regular');
+   @include font-face('Inter', 'inter/Inter-Bold', $weight: 700);
+   @include font-face('Inter', 'inter/Inter-Italic', $style: italic);
+   @include font-face('Inter Variable', 'inter/InterVariable', $weight: '100 900');
+   ```
+   The second argument is the path inside `dist/fonts` without the extension. Then set `$font-family-base` in `abstracts/_variables.scss`.
+
+   **Fonts split by alphabet** take a `$unicode-range`: the browser then downloads only the files whose characters the page uses.
+   `$google-subsets` in `abstracts/_variables.scss` holds the Google ranges (`cyrillic-ext`, `cyrillic`, `latin`); the third argument is the weight (a range for variable fonts):
+   ```scss
+   @each $subset, $range in $google-subsets {
+     @include font-face(
+       'Manrope',
+       'manrope/manrope-variable-#{$subset}',
+       400 800,
+       normal,
+       $unicode-range: $range
+     );
+   }
+   ```
+   This expects `src/fonts/manrope/manrope-variable-latin.woff2`, `...-cyrillic.woff2`, `...-cyrillic-ext.woff2`. Preload only the `latin` file.
+4. **Preload** (optional): list the 1-2 fonts used above the fold in `fonts.preload` (output names, e.g. `['inter/Inter-Regular.woff2']`);
+   `base.njk` renders `<link rel="preload" as="font" crossorigin>` for them. A name that is not built fails the prod build (dev: logged), so typos do not ship.
+
+- **Live updates:** adding or changing a font in dev rebuilds it and reloads the page.
+- **Errors:** an unreadable font or two sources producing the same `.woff2` (e.g. `x.ttf` and `x.woff2`) is logged in dev and fails the prod build.
+- Fonts are not bundled in the repo: add your own and check their license.
+
 ## Structure
 
 ```
@@ -110,7 +152,7 @@ gulp/paths.js        all project paths
 .stylelintrc.json    Stylelint rules
 eslint.config.js     ESLint rules
 .prettierrc.json     Prettier options for src/js
-gulp/tasks/          clean, html, css, js, validate, lint-css, lint-js, serve (BrowserSync + watch)
+gulp/tasks/          clean, html, css, js, fonts, validate, lint-css, lint-js, serve (BrowserSync + watch)
 gulp/utils/          load-data (JSON -> globals), error-overlay, format-html (Prettier), server (shared BrowserSync)
 src/html/pages/      pages -> dist/*.html (one per file)
 src/html/layouts/    base layouts ({% extends "layouts/base.njk" %})
@@ -118,6 +160,7 @@ src/html/partials/   page parts ({% include "partials/header.njk" %})
 src/html/data/       JSON files, each becomes a template global
 src/css/             SCSS sources (style.scss is the entry point)
 src/js/              JS sources (main.js is the entry point, modules/ for the rest)
+src/fonts/           font files (.ttf/.otf/.woff/.woff2), built to dist/fonts as .woff2
 src/img              added in a later stage
 dist/                build output (not tracked by git)
 ```

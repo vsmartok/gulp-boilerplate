@@ -1,6 +1,7 @@
 import gulp from 'gulp';
 import { clean } from './gulp/tasks/clean.js';
 import { css } from './gulp/tasks/css.js';
+import { fonts } from './gulp/tasks/fonts.js';
 import { html } from './gulp/tasks/html.js';
 import { js } from './gulp/tasks/js.js';
 import { lintCss, lintCssIfEnabled } from './gulp/tasks/lint-css.js';
@@ -12,7 +13,7 @@ import { validate, validateIfEnabled } from './gulp/tasks/validate.js';
 const lint = gulp.parallel(lintCssIfEnabled, lintJsIfEnabled);
 
 // Tasks the build consists of. New stages (img) are added here.
-const assets = gulp.parallel(html, css, js);
+const assets = gulp.parallel(html, css, js, fonts);
 
 // npm run dev   - build + BrowserSync + watch
 export const dev = gulp.series(clean, lint, assets, validateIfEnabled, serve, watch);
@@ -20,5 +21,5 @@ export const dev = gulp.series(clean, lint, assets, validateIfEnabled, serve, wa
 // npm run build - clean production build to hand over (dist/), linted and validated
 export const build = gulp.series(clean, lint, assets, validateIfEnabled);
 
-export { clean, css, html, js, lintCss, lintJs, validate };
+export { clean, css, fonts, html, js, lintCss, lintJs, validate };
 export default dev;

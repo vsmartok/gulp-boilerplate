@@ -34,6 +34,7 @@
     "cssnano": "^10.1.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
+    "fontverter": "^2.1.0",
     "globals": "^17.15.0",
     "gulp": "^5.0.1",
     "gulp-html-minifier-terser": "^8.0.0",
@@ -45,6 +46,7 @@
     "prettier": "^3.10.2",
     "sass": "^1.109.0",
     "stylelint": "^18.2.0",
-    "stylelint-config-standard-scss": "^18.0.0"
+    "stylelint-config-standard-scss": "^18.0.0",
+    "subset-font": "^2.10.0"
   }
 }

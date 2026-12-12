@@ -12,6 +12,39 @@
   }
 }
 
+// @font-face for a font built from src/fonts (always .woff2, see gulp/tasks/fonts.js).
+// $file is the path inside dist/fonts without the extension.
+//   @include font-face('Inter', 'inter/Inter-Regular');
+//   @include font-face('Inter', 'inter/Inter-Bold', $weight: 700);
+//   @include font-face('Inter', 'inter/Inter-Italic', $style: italic);
+// Variable font: a weight range, e.g. $weight: 400 800 (or the string '400 800').
+// Font split by alphabet (Google Fonts / Fontsource style): one call per file with
+// $unicode-range, the browser downloads only the files whose characters the page uses.
+//   @include font-face('Manrope', 'manrope/manrope-variable-latin', 400 800,
+//     $unicode-range: map.get($google-subsets, 'latin'));
+//   (needs @use 'sass:map'; see $google-subsets in _variables.scss and the @each example
+//   in base/_fonts.scss)
+@mixin font-face(
+  $family,
+  $file,
+  $weight: 400,
+  $style: normal,
+  $display: swap,
+  $unicode-range: null
+) {
+  @font-face {
+    font-family: $family;
+    font-style: $style;
+    font-weight: #{$weight};
+    font-display: $display;
+    src: url('#{variables.$font-path}#{$file}.woff2') format('woff2');
+
+    @if $unicode-range {
+      unicode-range: #{$unicode-range};
+    }
+  }
+}
+
 // Centered page container
 @mixin container {
   width: 100%;
