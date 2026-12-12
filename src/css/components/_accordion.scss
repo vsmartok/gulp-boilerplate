@@ -1,0 +1,94 @@
+@use '../abstracts' as *;
+
+// A list of buttons that open and close panels; the markup and the behavior are in
+// js/modules/accordion.js. Without JS every panel is simply visible: the closed ones are hidden
+// only when scripts run (see the end of the file), and the plus/minus icons are shown then too.
+// Tuning, read with a fallback (set them on .accordion or on any ancestor):
+//   --accordion-border-color  --accordion-hover-bg  --accordion-padding-x  --accordion-padding-y
+//   --accordion-trigger-gap  --accordion-icon-size  --accordion-icon-thickness
+// Read by the animation, with a time unit ("0.25s", "250ms"): --accordion-duration  --accordion-easing
+.accordion {
+  border-block: 1px solid var(--accordion-border-color, var(--color-border));
+
+  &__item + &__item {
+    border-block-start: 1px solid var(--accordion-border-color, var(--color-border));
+  }
+
+  // The heading level (h2, h3...) is chosen by the page: the look does not depend on it
+  &__heading {
+    margin: 0;
+    font: inherit;
+  }
+
+  &__trigger {
+    --focus-offset: -3px; // the focus ring goes inside, the item is not cut by its neighbors
+
+    display: flex;
+    gap: var(--accordion-trigger-gap, var(--space-3));
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    padding: var(--accordion-padding-y, var(--space-3)) var(--accordion-padding-x, var(--space-3));
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background-color: transparent;
+    border: 0;
+
+    @include hover {
+      background-color: var(--accordion-hover-bg, var(--color-bg-subtle));
+    }
+  }
+
+  // A plus made of two lines; the vertical one turns flat when the panel is open: a minus
+  &__icon {
+    position: relative;
+    flex: none;
+    inline-size: var(--accordion-icon-size, 1rem);
+    block-size: var(--accordion-icon-size, 1rem);
+
+    &::before,
+    &::after {
+      position: absolute;
+      inset-block: calc(50% - var(--accordion-icon-thickness, 2px) / 2) auto;
+      inset-inline: 0;
+      block-size: var(--accordion-icon-thickness, 2px);
+      content: '';
+      background-color: currentcolor;
+      transition: transform var(--accordion-duration, 0.25s) var(--accordion-easing, ease);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__trigger[aria-expanded='true'] &__icon::after {
+    transform: rotate(0deg);
+  }
+
+  &__content {
+    padding: 0 var(--accordion-padding-x, var(--space-3)) var(--accordion-padding-y, var(--space-3));
+  }
+}
+
+// With scripts: panels of closed items are hidden before the JS has set "hidden" on them, so
+// there is no flash of an open accordion. After that (data-accordion-ready) "hidden" does it.
+@media (scripting: enabled) {
+  .accordion:not([data-accordion-ready]) > .accordion__item > .accordion__heading:has(.accordion__trigger[aria-expanded='false']) + .accordion__panel {
+    display: none;
+  }
+}
+
+// Without scripts the buttons do nothing: they look like plain headings
+@media (scripting: none) {
+  .accordion__icon {
+    display: none;
+  }
+
+  .accordion__trigger {
+    pointer-events: none;
+  }
+}

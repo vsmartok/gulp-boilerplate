@@ -20,6 +20,7 @@
 // - Animation: --dialog-duration ("0.25s", "250ms" or a number of ms), --dialog-offset ("1rem",
 //   how far the panel slides) and --dialog-easing, read from CSS. No animation with
 //   prefers-reduced-motion.
+import { prefersReducedMotion, toMilliseconds } from './motion.js';
 import { lockPageScroll, unlockPageScroll } from './scroll-lock.js';
 
 const DEFAULT_DURATION = 250;
@@ -32,18 +33,6 @@ let openRequest = 0;
 function cancelDialogAnimations(state) {
   state.animations.forEach((animation) => animation.cancel());
   state.animations = [];
-}
-
-// "0.25s" -> 250, "250ms" -> 250, "250" -> 250
-function toMilliseconds(value, fallback) {
-  const text = value.trim();
-  const number = parseFloat(text);
-
-  if (text === '' || !Number.isFinite(number)) return fallback;
-  if (text.endsWith('ms')) return Math.max(0, number);
-  if (text.endsWith('s')) return Math.max(0, number * 1000);
-
-  return Math.max(0, number);
 }
 
 // Fades the backdrop (the background of the <dialog>) and slides the panel in or out.
@@ -72,8 +61,7 @@ async function animateDialog(state, opening) {
   // With no animation running, the computed background is the one from the CSS: the backdrop
   const backdropColor = dialogStyles.backgroundColor;
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion
+  const duration = prefersReducedMotion()
     ? 0
     : toMilliseconds(dialogStyles.getPropertyValue('--dialog-duration'), DEFAULT_DURATION);
 

@@ -1,0 +1,60 @@
+{#
+  Accordion markup example: copy it and change the texts. The folder is not built (only
+  src/html/pages is); to try it, include it on a page:
+    {% include "parts/accordions/accordion-example.njk" %}
+
+  - data-accordion="single": one panel open at a time; "multiple" (or no value): any number.
+  - aria-expanded="true" on a button opens its panel from the start; the others are "false".
+  - Every panel is a <section> (a named region) with an id that its button names in aria-controls;
+    the panel names the button in aria-labelledby. Ids must be unique on the page: change "faq-1" when you use it twice.
+  - No "hidden" on the panels: without JS everything stays visible, the script hides the closed ones.
+  - The heading level (h2, h3...) is yours, it does not change the look.
+  - The icon is optional: without .accordion__icon the button is just a text.
+  Behavior: js/modules/accordion.js. Look and --accordion-* tuning: css/components/_accordion.scss.
+#}
+<div class="accordion" data-accordion="single">
+  <div class="accordion__item">
+    <h3 class="accordion__heading">
+      <button class="accordion__trigger" type="button" id="faq-1-trigger" aria-expanded="true"
+        aria-controls="faq-1-panel">
+        <span>First question</span>
+        <span class="accordion__icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <section class="accordion__panel" id="faq-1-panel" aria-labelledby="faq-1-trigger">
+      <div class="accordion__content prose">
+        <p>The answer. The panel is open from the start because its button has <code>aria-expanded="true"</code>.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="accordion__item">
+    <h3 class="accordion__heading">
+      <button class="accordion__trigger" type="button" id="faq-2-trigger" aria-expanded="false"
+        aria-controls="faq-2-panel">
+        <span>Second question</span>
+        <span class="accordion__icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <section class="accordion__panel" id="faq-2-panel" aria-labelledby="faq-2-trigger">
+      <div class="accordion__content prose">
+        <p>Any content: text, lists, <a href="#">links</a>. Opening this panel closes the first one (single mode).</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="accordion__item">
+    <h3 class="accordion__heading">
+      <button class="accordion__trigger" type="button" id="faq-3-trigger" aria-expanded="false"
+        aria-controls="faq-3-panel">
+        <span>Third question</span>
+        <span class="accordion__icon" aria-hidden="true"></span>
+      </button>
+    </h3>
+    <section class="accordion__panel" id="faq-3-panel" aria-labelledby="faq-3-trigger">
+      <div class="accordion__content prose">
+        <p>Another answer.</p>
+      </div>
+    </section>
+  </div>
+</div>
